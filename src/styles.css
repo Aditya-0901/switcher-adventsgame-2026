@@ -1,0 +1,807 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sw-yellow: var(--sw-yellow);
+  --color-sw-green: var(--sw-green);
+  --color-sw-green-light: var(--sw-green-light);
+  --color-sw-green-pale: var(--sw-green-pale);
+  --color-sw-black: var(--sw-black);
+  --color-sw-gray: var(--sw-gray);
+  --color-sw-gray-light: var(--sw-gray-light);
+  --color-sw-deep: var(--sw-deep);
+  --color-sw-white: var(--sw-white);
+  --color-stage: var(--stage);
+  --font-sans: "Avenir", "Avenir Next", "Nunito Sans", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.875rem;
+  --sw-yellow: oklch(0.93 0.2 104);
+  --sw-green: #577b67;
+  --sw-green-light: oklch(0.63 0.04 158);
+  --sw-green-pale: oklch(0.76 0.03 150);
+  --sw-black: oklch(0.22 0.004 106);
+  --sw-gray: oklch(0.58 0.004 325);
+  --sw-gray-light: oklch(0.8 0.004 325);
+  --sw-deep: oklch(0.36 0.08 245);
+  --sw-white: oklch(1 0 0);
+  --stage: var(--sw-green);
+  --ice-outline: rgba(15,63,98,0.5);
+  --ice-shadow: oklch(0.3 0.08 245 / 0.55);
+  --ice-underwater: oklch(0.55 0.1 210 / 0.65);
+  --air-gap-light: oklch(0.98 0.025 180);
+  --collision-debug: oklch(0.75 0.2 25);
+  /* Tauchgang: Ozean-Farbwelt (Canvas-Gegenstück: OCEAN in src/game/tauchgang.fx.ts) */
+  --ocean-surface: oklch(0.62 0.11 222);
+  --ocean-mid: oklch(0.45 0.1 242);
+  --ocean-deep: oklch(0.33 0.09 255);
+  --ocean-abyss: oklch(0.24 0.07 262);
+  --ocean-glass-top: oklch(0.36 0.09 242 / 0.92);
+  --ocean-glass-bottom: oklch(0.25 0.08 252 / 0.92);
+  --ocean-glass-edge: oklch(0.86 0.08 210 / 0.35);
+  --air-ok: oklch(0.84 0.12 205);
+  --air-ok-deep: oklch(0.68 0.13 225);
+  --air-mid: oklch(0.88 0.17 96);
+  --air-mid-deep: oklch(0.76 0.17 70);
+  --air-low: oklch(0.66 0.23 22);
+  --air-low-deep: oklch(0.52 0.21 18);
+  --heart-red: oklch(0.64 0.24 18);
+
+  --background: oklch(0.985 0.004 100);
+  --foreground: var(--sw-black);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--sw-black);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--sw-black);
+  --primary: var(--sw-yellow);
+  --primary-foreground: var(--sw-black);
+  --secondary: var(--sw-green);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.95 0.005 150);
+  --muted-foreground: var(--sw-gray);
+  --accent: var(--sw-green-pale);
+  --accent-foreground: var(--sw-black);
+  --destructive: oklch(0.58 0.2 20);
+  --destructive-foreground: oklch(1 0 0);
+  --border: var(--sw-gray-light);
+  --input: var(--sw-gray-light);
+  --ring: var(--sw-green);
+  --chart-1: var(--sw-yellow);
+  --chart-2: var(--sw-green);
+  --chart-3: var(--sw-green-light);
+  --chart-4: var(--sw-gray);
+  --chart-5: var(--sw-deep);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: var(--sw-black);
+  --sidebar-primary: var(--sw-yellow);
+  --sidebar-primary-foreground: var(--sw-black);
+  --sidebar-accent: var(--sw-green-pale);
+  --sidebar-accent-foreground: var(--sw-black);
+  --sidebar-border: var(--sw-gray-light);
+  --sidebar-ring: var(--sw-green);
+  --shadow-chip: 0 2px 8px oklch(0 0 0 / 0.12);
+  --shadow-phone: 0 30px 80px -20px oklch(0.2 0.03 160 / 0.45);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@utility hud-chip {
+  background: color-mix(in oklab, var(--sw-white) 90%, transparent);
+  border-radius: 14px;
+  box-shadow: var(--shadow-chip);
+  color: var(--sw-black);
+}
+@utility game-hint {
+  background: color-mix(in oklab, var(--sw-black) 82%, transparent);
+  color: var(--sw-white);
+  border-radius: 14px;
+}
+@utility toast-pill {
+  background: var(--sw-yellow);
+  color: var(--sw-black);
+  border-radius: 999px;
+  font-weight: 800;
+  animation: toast-float 0.9s ease-out forwards;
+}
+@utility notice-banner {
+  background: var(--sw-yellow);
+  color: var(--sw-black);
+  border-radius: 999px;
+  white-space: nowrap;
+  transform: translate(-50%, 0) rotate(-5deg);
+  animation: notice-pop 0.15s ease-out;
+}
+@utility btn-yellow {
+  background: var(--sw-yellow);
+  color: var(--sw-black);
+  border-radius: 999px;
+  font-weight: 800;
+  &:active { transform: scale(0.98); }
+}
+@utility btn-outline {
+  background: var(--sw-white);
+  color: var(--sw-black);
+  border: 2px solid var(--sw-black);
+  border-radius: 999px;
+  font-weight: 800;
+}
+@utility phone-frame {
+  border-radius: 48px;
+  border: 10px solid var(--sw-black);
+  box-shadow: var(--shadow-phone);
+  overflow: hidden;
+  box-sizing: content-box;
+}
+@utility tier-flash {
+  outline: 3px dashed var(--sw-yellow);
+  animation: blink 0.25s steps(2) infinite;
+}
+@keyframes toast-float {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50px) scale(1); }
+}
+@keyframes notice-pop {
+  from { transform: translate(-50%, 0) rotate(-5deg) scale(0.2); }
+  to { transform: translate(-50%, 0) rotate(-5deg) scale(1); }
+}
+@keyframes blink { 50% { outline-color: transparent; } }
+@keyframes wal-bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
+
+.heart-flight {
+  offset-path: path("M 195 300 Q 360 200 328 87");
+  animation: heart-flight 0.7s ease-in-out forwards;
+}
+@keyframes heart-flight {
+  0% { offset-distance: 0%; opacity: 0; transform: scale(1.4); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; transform: scale(0.6); }
+}
+
+/* HUD: Herz verloren (schütteln + zerfallender Rest), Herz gewonnen (Pop), Punkte-Puls */
+.heart-lost { animation: heart-shake 0.45s ease-out; }
+.heart-shard { animation: heart-break 0.6s ease-out forwards; }
+.heart-gain { animation: heart-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.score-bump { animation: score-bump 0.32s ease-out; }
+@keyframes heart-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-3px) rotate(-10deg); }
+  40% { transform: translateX(3px) rotate(8deg); }
+  60% { transform: translateX(-2px) rotate(-5deg); }
+  80% { transform: translateX(1px) rotate(2deg); }
+}
+@keyframes heart-break {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(1.7); }
+}
+@keyframes heart-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.3); filter: drop-shadow(0 0 4px var(--sw-yellow)); }
+  100% { transform: scale(1); }
+}
+@keyframes score-bump {
+  0% { transform: scale(1); background: var(--sw-yellow); }
+  35% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Fehler-Meldungen: rot statt gelb, kurzes Schütteln statt Aufploppen (gleiche Dauer und Grenzen wie toast-pill). */
+.toast-bad {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  animation: toast-shake 0.9s ease-out forwards;
+}
+@keyframes toast-shake {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  20% { transform: translate(calc(-50% - 5px), 0) scale(1); }
+  28% { transform: translate(calc(-50% + 5px), 0) scale(1); }
+  36% { transform: translate(calc(-50% - 3px), 0) scale(1); }
+  44% { transform: translate(-50%, 0) scale(1); }
+  70% { opacity: 1; transform: translate(-50%, -12px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1); }
+}
+
+/*
+ * Pause und Spielende: Abdunkeln plus Karte im Stil der Hinweise.
+ * Ohne color-mix() (z. B. Safari < 16.2) gilt die rgba-Abdunkelung: --sw-black = rgb(27 27 25), gleiche Deckkraft –
+ * also optisch identisch. Moderne Browser nutzen wie bisher color-mix() mit dem Token.
+ */
+.pause-overlay {
+  background: rgba(27, 27, 25, 0.55);
+  animation: overlay-fade 0.2s ease-out both;
+}
+.game-over-dim {
+  background: rgba(27, 27, 25, 0.45);
+  animation: overlay-fade 0.35s ease-out both;
+}
+@supports (color: color-mix(in oklab, red, red)) {
+  .pause-overlay { background: color-mix(in oklab, var(--sw-black) 55%, transparent); }
+  .game-over-dim { background: color-mix(in oklab, var(--sw-black) 45%, transparent); }
+}
+.overlay-card { animation: overlay-card-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.08s both; }
+@keyframes overlay-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes overlay-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-fade {
+  0% { opacity: 0; transform: translate(-50%, -10px); }
+  15%, 75% { opacity: 1; transform: translate(-50%, -10px); }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+
+/*
+ * Tauchgang – Ozean-HUD (opt-in über GameShell theme="ocean"): dunkle Glas-Chips mit klarem Kontrast über dem hellen
+ * Himmel, grosse gelbe Punktzahl, leuchtende Herzen, Luftanzeige mit Zuständen. Gleiche Höhe wie das Standard-HUD.
+ */
+.hud-ocean .hud-chip {
+  background: rgba(14, 50, 86, 0.9);
+  background: linear-gradient(180deg, var(--ocean-glass-top), var(--ocean-glass-bottom));
+  color: var(--sw-white);
+  box-shadow: 0 4px 14px rgba(4, 18, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(170, 225, 245, 0.3);
+}
+.hud-score { display: flex; align-items: baseline; gap: 4px; }
+.hud-score-num {
+  min-width: 1.2ch;
+  font-size: 20px;
+  line-height: 20px;
+  font-weight: 900;
+  color: var(--sw-yellow);
+  text-shadow: 0 0 10px rgba(255, 237, 0, 0.45), 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.hud-score-unit { font-size: 11px; line-height: 20px; font-weight: 800; letter-spacing: 0.02em; opacity: 0.75; }
+.hud-ocean .score-bump { animation: score-bump-ocean 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes score-bump-ocean {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 237, 0, 0.7), 0 4px 14px rgba(4, 18, 40, 0.35); }
+  35% { transform: scale(1.14); }
+  100% { transform: scale(1); box-shadow: 0 0 0 10px rgba(255, 237, 0, 0), 0 4px 14px rgba(4, 18, 40, 0.35); }
+}
+
+/* Herzen: sattes Rot mit Tiefe und Leuchten; leere Herzen gedämpft. */
+.hud-ocean .hud-hearts img[src*="herz_voll"] {
+  filter: drop-shadow(0 1px 0 rgba(90, 0, 20, 0.6)) drop-shadow(0 0 5px rgba(255, 60, 95, 0.6)) saturate(1.25);
+}
+.hud-ocean .hud-hearts img[src*="herz_leer"] { opacity: 0.45; filter: brightness(1.6) saturate(0.4); }
+.hud-ocean .heart-lost { animation: heart-shake-ocean 0.55s ease-out; }
+.hud-ocean .heart-lost::after,
+.hud-ocean .heart-gain::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--heart-red);
+  pointer-events: none;
+  animation: heart-ring 0.55s ease-out forwards;
+}
+.hud-ocean .heart-gain::after { border-color: var(--sw-yellow); }
+.hud-ocean .heart-shard { animation: heart-burst 0.65s ease-out forwards; }
+.hud-ocean .heart-gain { animation: heart-pop-ocean 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.hud-ocean .hud-hearts:has(.heart-lost) { animation: chip-hurt 0.6s ease-out; }
+@keyframes heart-shake-ocean {
+  0%, 100% { transform: translateX(0) rotate(0) scale(1); }
+  15% { transform: translateX(-4px) rotate(-14deg) scale(1.15); }
+  35% { transform: translateX(4px) rotate(10deg) scale(1.05); }
+  55% { transform: translateX(-2px) rotate(-6deg); }
+  75% { transform: translateX(1px) rotate(2deg); }
+}
+@keyframes heart-burst {
+  0% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 60, 95, 0.9)); }
+  100% { opacity: 0; transform: translateY(-10px) scale(2.1); filter: drop-shadow(0 0 0 rgba(255, 60, 95, 0)); }
+}
+@keyframes heart-ring {
+  from { opacity: 1; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@keyframes heart-pop-ocean {
+  0% { transform: scale(0.3); }
+  55% { transform: scale(1.4); filter: drop-shadow(0 0 8px rgba(255, 237, 0, 0.9)); }
+  100% { transform: scale(1); }
+}
+@keyframes chip-hurt {
+  0% { box-shadow: 0 0 0 2px rgba(255, 45, 74, 0.95), 0 0 18px rgba(255, 45, 74, 0.7); }
+  100% { box-shadow: 0 0 0 2px rgba(255, 45, 74, 0), 0 4px 14px rgba(4, 18, 40, 0.35); }
+}
+/* Herz fliegt vom eingesammelten Herz ins HUD (Toast mit fly: "heart"). */
+.heart-flight-from { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6); }
+.heart-flight-from img { filter: drop-shadow(0 0 6px rgba(255, 60, 95, 0.85)); }
+.heart-flight-from .ocean-heart { filter: drop-shadow(0 0 7px rgba(255, 210, 90, 0.95)); }
+
+/*
+ * Ozean-Herzen (SVG, 30 × 28): Herzschlag bei vollen Leben, Riss + Bruch + Splitter beim Verlust,
+ * Pop mit goldenem Schein und Funken beim Gewinn. Ersetzen im Ozean-HUD die Bild-Herzen.
+ */
+.ocean-heart { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); overflow: visible; }
+.hud-ocean .hud-hearts { padding: 3px 8px; }
+.ocean-hearts.is-full .oh-body { animation: oh-beat 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.14s); }
+@keyframes oh-beat {
+  0%, 28%, 100% { transform: scale(1); }
+  7% { transform: scale(1.09); }
+  14% { transform: scale(1); }
+  20% { transform: scale(1.05); }
+}
+.oh-slot { transform-origin: 50% 60%; }
+.oh-lost .oh-body { animation: oh-under 0.6s ease-out both; }
+@keyframes oh-under { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+.oh-half { position: absolute; inset: 0; display: block; }
+.oh-half-l { clip-path: polygon(0 0, 52% 0, 44% 30%, 56% 48%, 44% 70%, 52% 100%, 0 100%); animation: oh-split-l 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards; }
+.oh-half-r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 44% 70%, 56% 48%, 44% 30%); animation: oh-split-r 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards; }
+@keyframes oh-split-l {
+  0% { transform: none; opacity: 1; filter: brightness(1.6); }
+  18% { transform: translateX(-1px) rotate(-3deg); filter: brightness(1); }
+  100% { transform: translate(-9px, 10px) rotate(-28deg); opacity: 0; }
+}
+@keyframes oh-split-r {
+  0% { transform: none; opacity: 1; filter: brightness(1.6); }
+  18% { transform: translateX(1px) rotate(3deg); filter: brightness(1); }
+  100% { transform: translate(9px, 10px) rotate(28deg); opacity: 0; }
+}
+.oh-shard {
+  position: absolute; left: 50%; top: 45%; width: 4px; height: 4px; margin: -2px 0 0 -2px;
+  border-radius: 1px; background: #ff3f5a; box-shadow: 0 0 4px rgba(255, 70, 100, 0.9);
+  animation: oh-shard 0.55s ease-out forwards;
+}
+@keyframes oh-shard {
+  0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-20px) scale(0.4); opacity: 0; }
+}
+.hud-ocean .oh-lost { animation: heart-shake-ocean 0.55s ease-out; }
+.hud-ocean .hud-hearts:has(.oh-lost) { animation: chip-hurt 0.6s ease-out; }
+.oh-gain .oh-body { animation: oh-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes oh-pop {
+  0% { transform: scale(0.2); filter: drop-shadow(0 0 0 rgba(255, 220, 90, 0)); }
+  55% { transform: scale(1.32); filter: drop-shadow(0 0 9px rgba(255, 220, 90, 1)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 220, 90, 0)); }
+}
+.oh-shine::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid var(--sw-yellow); box-shadow: 0 0 10px rgba(255, 237, 0, 0.8);
+  animation: heart-ring 0.6s ease-out forwards;
+}
+.oh-spark {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  background: #fff6b0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: oh-spark 0.6s ease-out forwards;
+}
+@keyframes oh-spark {
+  0% { transform: rotate(var(--a)) translateY(-6px) scale(0.4); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-22px) scale(1.1); opacity: 0; }
+}
+
+/* Punkte-Chip: Fortschritt zur nächsten Gutschein-Stufe als feine Leiste am unteren Rand. */
+.hud-tier { position: absolute; left: 8px; right: 8px; bottom: 2px; height: 3px; border-radius: 999px; background: rgba(3, 18, 40, 0.55); }
+.hud-tier-fill { position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; background: linear-gradient(90deg, #ffd400, #fff27a); transition: transform 0.35s ease-out; }
+.hud-tier.is-done .hud-tier-fill { background: linear-gradient(90deg, #ffd400, #ffffff, #ffd400); }
+/* Zeile bleibt 34 px hoch (HUD_H 102): Zahl-Zeile 23 px + 6 oben + 5 unten, Leiste im unteren Polster. */
+.hud-ocean .hud-score { padding-bottom: 5px; }
+
+/* Ozean-HUD-Knöpfe: Glas wie die Chips, gleiche Grösse; Trefferfläche nach aussen auf 48 px vergrössert. */
+.hud-btn {
+  position: relative;
+  color: var(--sw-white);
+  background: linear-gradient(180deg, var(--ocean-glass-top), var(--ocean-glass-bottom));
+  box-shadow: 0 4px 14px rgba(4, 18, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(170, 225, 245, 0.3);
+}
+.hud-btn::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.hud-btn:focus-visible { outline: 2px solid var(--sw-yellow); outline-offset: 2px; }
+
+/* Luftanzeige: Füllstand per transform (vom Spiel gesetzt), Zustände ok / knapp / kritisch, Auffüll-Schimmer. */
+.air-gauge { display: flex; align-items: center; gap: 5px; padding: 6px 10px; }
+.air-icon { width: 14px; height: 14px; flex: none; fill: rgba(200, 246, 255, 0.25); stroke: var(--air-ok); stroke-width: 1.6; }
+.air-label { font-size: 11px; line-height: 20px; font-weight: 800; opacity: 0.85; }
+.air-track {
+  position: relative;
+  width: 76px;
+  height: 10px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(3, 18, 40, 0.55);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.air-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--air-ok-deep), var(--air-ok));
+  will-change: transform;
+}
+.air-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+}
+.air-ticks {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(3, 18, 40, 0.45) 0 25%, transparent 0 calc(50% - 1px), rgba(3, 18, 40, 0.45) 0 50%, transparent 0 calc(75% - 1px), rgba(3, 18, 40, 0.45) 0 75%, transparent 0);
+}
+.air-gauge[data-level="mid"] .air-fill { background: linear-gradient(90deg, var(--air-mid-deep), var(--air-mid)); }
+.air-gauge[data-level="mid"] .air-icon { stroke: var(--air-mid); }
+.air-gauge[data-level="low"] .air-fill { background: linear-gradient(90deg, var(--air-low-deep), var(--air-low)); }
+.air-gauge[data-level="low"] .air-icon { stroke: var(--air-low); }
+.air-gauge[data-level="low"] { animation: air-alarm 0.9s ease-in-out infinite; }
+.air-gauge.air-refill { animation: air-refill 0.7s ease-out; }
+.air-gauge.air-refill .air-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: air-shimmer 0.7s ease-out forwards;
+}
+@keyframes air-alarm {
+  0%, 100% { box-shadow: 0 0 0 1.5px rgba(255, 45, 74, 0.35), 0 4px 14px rgba(4, 18, 40, 0.35); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 45, 74, 0.95), 0 0 16px rgba(255, 45, 74, 0.6); }
+}
+@keyframes air-refill {
+  0% { box-shadow: 0 0 0 2px rgba(160, 240, 255, 0.95), 0 0 18px rgba(160, 240, 255, 0.75); transform: scale(1.06); }
+  100% { box-shadow: 0 0 0 2px rgba(160, 240, 255, 0), 0 4px 14px rgba(4, 18, 40, 0.35); transform: scale(1); }
+}
+/* Endet unsichtbar: die Füllung ist skaliert, 100 % liegen sonst noch sichtbar in der Leiste. */
+@keyframes air-shimmer {
+  from { transform: translateX(-100%); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+/* Tauchgang – Ergebnis (nur Tauchgang): Ozean-Kopf mit Licht und Blasen, Zähler, Gutschein-Strecke mit Meilensteinen. */
+.result-ocean {
+  background: #0b4a7a;
+  background: linear-gradient(180deg, var(--ocean-surface) 0%, var(--ocean-mid) 42%, var(--ocean-deep) 78%, var(--ocean-abyss) 100%);
+}
+.result-ocean::before {
+  content: "";
+  position: absolute;
+  inset: -30% -20% 0;
+  background: repeating-linear-gradient(105deg, transparent 0 46px, rgba(255, 255, 255, 0.07) 46px 78px, transparent 78px 132px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 85%);
+  animation: rays-sway 10s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: -1; /* hinter dem Text (der Kopf ist isoliert) */
+}
+.result-bubble {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(200, 246, 255, 0.55);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55) 0 18%, transparent 22%);
+  animation: bubble-rise linear infinite;
+  pointer-events: none;
+}
+.result-whale {
+  animation: wal-breach 1.1s cubic-bezier(0.25, 0.9, 0.35, 1) both, wal-bob 3.4s ease-in-out 1.1s infinite;
+  filter: drop-shadow(0 10px 14px rgba(2, 16, 34, 0.45));
+}
+/* Der Wal springt beim Öffnen aus dem Wasser (von unten, leicht gedreht) und landet in der Schwebe. */
+@keyframes wal-breach {
+  0% { transform: translateY(150px) rotate(18deg) scale(0.85); opacity: 0; }
+  35% { opacity: 1; }
+  60% { transform: translateY(-14px) rotate(-6deg) scale(1.03); }
+  100% { transform: none; }
+}
+.result-splash { position: absolute; right: 70px; top: 160px; width: 0; height: 0; pointer-events: none; }
+.result-splash span {
+  position: absolute; width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: rgba(220, 248, 255, 0.9);
+  animation: splash-drop 0.9s ease-out calc(0.35s + var(--k) * 0.03s) both;
+}
+@keyframes splash-drop {
+  0% { transform: rotate(calc(-75deg + var(--k) * 30deg)) translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(calc(-75deg + var(--k) * 30deg)) translateY(-70px) scale(1); opacity: 0; }
+}
+.best-burst { position: absolute; left: 120px; top: 205px; width: 0; height: 0; pointer-events: none; }
+.best-burst span {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 237, 0, 0.95); box-shadow: 0 0 6px rgba(255, 237, 0, 0.8);
+  animation: best-bubble 1.2s ease-out both;
+}
+@keyframes best-bubble {
+  0% { transform: rotate(calc(var(--k) * 45deg)) translateY(0) scale(0.3); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: rotate(calc(var(--k) * 45deg)) translateY(-46px) scale(1.2); opacity: 0; }
+}
+.result-score { text-shadow: 0 0 24px rgba(255, 237, 0, 0.35), 0 3px 0 rgba(2, 16, 34, 0.35); }
+.best-badge { animation: badge-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes rays-sway { from { transform: translateX(-14px) skewX(-2deg); } to { transform: translateX(14px) skewX(2deg); } }
+@keyframes bubble-rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translateY(-120px) translateX(6px); }
+  100% { transform: translateY(-260px) translateX(-4px); opacity: 0; }
+}
+@keyframes badge-pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- Tauchgang-Ergebnis (TauchgangResult.tsx): Kopf, Karte, Strecke, Aktionen, Shop ---------- */
+.tr { background: linear-gradient(180deg, #e9f2f9 0%, #f2f6f9 45%, var(--muted) 100%); }
+.tr-hero { min-height: 330px; }
+.tr-eyebrow {
+  display: inline-flex; padding: 5px 11px; border-radius: 999px;
+  background: rgba(2, 16, 34, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sw-yellow);
+}
+.tr-whale { position: absolute; right: 12px; top: 58px; }
+.tr-score-label { margin-top: 28px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.tr-score {
+  margin-top: 2px; font-size: 84px; line-height: 0.95; font-weight: 900; letter-spacing: -0.03em;
+  color: var(--sw-yellow);
+  background: linear-gradient(180deg, #ffffff 0%, #fff6b8 52%, #ffd400 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(255, 220, 60, 0.35)) drop-shadow(0 3px 0 rgba(2, 16, 34, 0.35));
+}
+.tr-best { position: relative; z-index: 1; margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 250px; }
+.tr-best-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); font-size: 13px; font-weight: 600;
+}
+.tr-best-chip strong { font-weight: 900; }
+.tr-best-badge {
+  display: inline-flex; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 900; color: #1b1b19;
+  background: linear-gradient(180deg, #fff6a0, #ffd400); box-shadow: 0 4px 14px rgba(255, 212, 0, 0.45);
+}
+.tr-best-gap { font-size: 12.5px; font-weight: 600; opacity: 0.92; }
+.tr-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 40px; fill: #e9f2f9; }
+.tr-card {
+  position: relative; z-index: 1; margin: -56px 16px 0; padding: 20px; border-radius: 28px; background: var(--card);
+  box-shadow: 0 18px 40px -18px rgba(11, 42, 91, 0.35), 0 2px 6px rgba(11, 42, 91, 0.08);
+}
+.tr-secured { display: inline-flex; padding: 5px 11px; border-radius: 999px; background: var(--sw-green); color: var(--sw-white); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.tr-secured.is-none { background: var(--muted); color: var(--sw-gray); }
+
+/* Gutschein-Strecke: Schiene mit goldener Füllung, Perlen je Stufe (diese Runde / gesichert / nächste / offen). */
+.vt { position: relative; margin-top: 30px; height: 78px; }
+.vt-track {
+  position: absolute; left: 0; right: 0; top: 16px; height: 12px; overflow: hidden; border-radius: 999px;
+  background: #e6ecf2; box-shadow: inset 0 1px 3px rgba(11, 42, 91, 0.18);
+}
+.vt-fill {
+  position: absolute; inset: 0; transform-origin: left center;
+  background: linear-gradient(90deg, #ffcf00, #ffe94d 70%, #fff6b0);
+  transition: transform var(--vt-dur, 1100ms) cubic-bezier(0.33, 1, 0.68, 1) var(--vt-delay, 300ms);
+}
+.vt-fill::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  animation: vt-shine 2.6s ease-in-out calc(var(--vt-delay, 300ms) + var(--vt-dur, 1100ms)) infinite;
+}
+.vt-node {
+  position: absolute; top: 22px; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center;
+  border-radius: 50%; background: #ffffff; border: 2px solid #c9d4df; color: #ffffff; box-shadow: 0 2px 5px rgba(11, 42, 91, 0.18);
+}
+.vt-node.is-main { width: 32px; height: 32px; margin: -16px 0 0 -16px; border-color: #1b1b19; }
+.vt-node.is-reached {
+  background: linear-gradient(180deg, #ffe94d, #ffc400); border-color: #e0a800; color: #1b1b19;
+  animation: vt-node-on 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0ms) both;
+}
+.vt-node.is-reached .vt-check { animation: badge-pop 0.35s ease-out var(--d, 0ms) both; }
+.vt-node.is-secured { background: #ffffff; border-color: var(--sw-green); color: var(--sw-green); }
+.vt-node.is-next { border-color: #ffc400; animation: vt-next 1.4s ease-in-out calc(var(--vt-delay, 300ms) + var(--vt-dur, 1100ms)) infinite; }
+.vt-need {
+  position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); padding: 2px 7px; border-radius: 999px;
+  background: #0b2a5b; color: #ffffff; font-size: 11px; font-weight: 900; white-space: nowrap;
+  animation: badge-pop 0.4s ease-out both;
+}
+.vt-need::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: #0b2a5b; }
+/* Letzte Stufe sitzt am rechten Rand: Hinweis rechtsbündig, damit er nicht über die Karte hinausragt. */
+.vt-node.is-main .vt-need { left: auto; right: -6px; transform: none; }
+.vt-node.is-main .vt-need::after { left: auto; right: 14px; margin-left: 0; }
+.vt-best { position: absolute; top: 8px; height: 28px; border-left: 2px dashed #0b2a5b; opacity: 0.75; }
+.vt-best-label { position: absolute; top: -14px; left: 0; transform: translateX(-50%); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #0b2a5b; white-space: nowrap; }
+.vt-label { position: absolute; top: 44px; width: 48px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.vt-pct {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eef2f6; color: var(--sw-gray);
+  font-size: 12px; font-weight: 800; white-space: nowrap; transition: background-color 0.3s, color 0.3s; transition-delay: var(--d, 0ms);
+}
+.vt-pct.is-main { background: #1b1b19; color: var(--sw-yellow); }
+.vt-pct.is-secured { background: #e3f1e8; color: var(--sw-green); }
+.vt-pct.is-reached { background: #ffd400; color: #1b1b19; }
+.vt-at { margin-top: 2px; font-size: 10px; color: var(--sw-gray); }
+@keyframes vt-node-on {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); box-shadow: 0 0 0 7px rgba(255, 212, 0, 0.35); }
+  100% { transform: scale(1); }
+}
+@keyframes vt-next {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.7); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 196, 0, 0); }
+}
+@keyframes vt-shine { 0% { transform: translateX(-100%); } 40%, 100% { transform: translateX(100%); } }
+.tr-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 14px; padding: 0; list-style: none; font-size: 11.5px; font-weight: 600; color: var(--sw-gray); }
+.tr-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.tr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.tr-legend i.is-run { background: linear-gradient(180deg, #ffe94d, #ffc400); box-shadow: inset 0 0 0 1px #e0a800; }
+.tr-legend i.is-secured { background: #ffffff; box-shadow: inset 0 0 0 2px var(--sw-green); }
+.tr-legend i.is-open { background: #ffffff; box-shadow: inset 0 0 0 2px #c9d4df; }
+
+/* Nächste Stufe: ruhige gelbe Karte, Text in zwei Ebenen, kleine Fortschrittsleiste bis zur Stufe. */
+.tr-goal { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: linear-gradient(180deg, #fff9cf, #fff3a6); box-shadow: inset 0 0 0 1px rgba(224, 168, 0, 0.35); }
+.tr-goal.is-done { align-items: center; background: linear-gradient(180deg, #fff6b0, #ffe24d); }
+.tr-goal-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #1b1b19; color: var(--sw-yellow); }
+.tr-goal-title { font-size: 15px; line-height: 1.3; font-weight: 800; color: #1b1b19; }
+.tr-goal-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: rgba(27, 27, 25, 0.65); }
+.tr-goal-bar { position: relative; margin-top: 9px; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(27, 27, 25, 0.12); }
+.tr-goal-bar i { position: absolute; inset: 0; transform-origin: left center; background: #1b1b19; transition: transform 1100ms cubic-bezier(0.33, 1, 0.68, 1) 300ms; }
+
+/* Knöpfe: Nochmals spielen = Hauptaktion (gelb, gross), Startseite = zweite Aktion, Einlösen = dunkel in der Karte. */
+.tr-redeem {
+  margin-top: 14px; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; background: linear-gradient(180deg, #143f7d, #0b2a5b); color: var(--sw-yellow); font-size: 15px; font-weight: 800;
+  box-shadow: 0 8px 18px -8px rgba(11, 42, 91, 0.6); transition: transform 0.15s ease;
+}
+.tr-code { margin-top: 14px; padding: 16px; border-radius: 18px; border: 2px dashed #1b1b19; text-align: center; }
+.tr-btn-ghost, .tr-btn-dark {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 999px;
+  font-size: 14px; font-weight: 800; border: 2px solid #1b1b19; transition: transform 0.15s ease;
+}
+.tr-btn-ghost { background: #ffffff; color: #1b1b19; }
+.tr-btn-dark { background: #1b1b19; color: #ffffff; }
+.tr-actions { display: flex; flex-direction: column; gap: 10px; margin: 18px 16px 0; }
+.tr-btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px;
+  background: linear-gradient(180deg, #fff27a, #ffd400); color: #1b1b19; font-size: 17px; font-weight: 900;
+  box-shadow: 0 10px 22px -10px rgba(224, 168, 0, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tr-btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px;
+  background: #ffffff; color: #1b1b19; font-size: 15px; font-weight: 800; box-shadow: inset 0 0 0 2px #1b1b19;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+@media (hover: hover) {
+  .tr-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -10px rgba(224, 168, 0, 0.95), inset 0 -2px 0 rgba(0, 0, 0, 0.08); }
+  .tr-btn-secondary:hover { background: #f3f6f9; }
+  .tr-shop-card:hover { transform: translateY(-1px); }
+}
+.tr-btn-primary:active, .tr-btn-secondary:active, .tr-redeem:active, .tr-btn-ghost:active, .tr-btn-dark:active, .tr-shop-card:active { transform: scale(0.98); }
+.tr-btn-primary:focus-visible, .tr-btn-secondary:focus-visible, .tr-redeem:focus-visible, .tr-btn-ghost:focus-visible, .tr-btn-dark:focus-visible, .tr-shop-card:focus-visible { outline: 3px solid #0b2a5b; outline-offset: 3px; }
+
+/* Shop: deutlich vom Ergebnis getrennt; Produkt vollständig im hellen Feld (keine Verzerrung, kein Abschneiden). */
+.tr-shop { margin: 28px 16px 0; }
+.tr-shop-eyebrow { margin: 0 0 8px 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sw-gray); }
+.tr-shop-card {
+  display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 24px; background: var(--sw-green); color: #ffffff;
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.5); transition: transform 0.15s ease;
+}
+.tr-shop-img { flex: none; display: grid; place-items: center; width: 104px; height: 128px; padding: 10px; overflow: hidden; border-radius: 18px; background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eef3f0 75%); }
+/* Feste px-Grenzen (Prozent greift im Raster nicht): ganzes Produkt sichtbar, Seitenverhältnis bleibt. */
+.tr-shop-img > * { width: auto !important; height: auto !important; max-width: 84px; max-height: 108px; object-fit: contain; }
+.tr-shop-name { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sw-yellow); }
+.tr-shop-title { display: block; margin-top: 4px; font-size: 17px; line-height: 1.25; font-weight: 900; }
+.tr-shop-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 800; }
+
+.vt-goal { animation: badge-pop 0.45s ease-out calc(var(--vt-delay, 300ms) + var(--vt-dur, 1100ms)) both; }
+
+/* Reduzierte Bewegung: gemeinsame Effekte nur ein-/ausblenden – kein Aufsteigen, Pop, Schütteln oder Zerfallen. */
+@media (prefers-reduced-motion: reduce) {
+  .heart-flight { offset-distance: 100%; animation: blink 0.7s; }
+  .toast-pill, .toast-bad { animation: toast-fade 0.9s linear forwards; }
+  .notice-banner { animation: none; }
+  .heart-lost, .heart-gain, .score-bump { animation: none; }
+  .heart-shard { display: none; }
+  .overlay-card { animation: overlay-fade 0.2s ease-out both; }
+  /* Tauchgang: Zustände bleiben sichtbar (Farbe, Rahmen), aber ohne Bewegung */
+  .hud-ocean .heart-lost, .hud-ocean .heart-gain, .hud-ocean .score-bump, .hud-ocean .hud-hearts:has(.heart-lost) { animation: none; }
+  .hud-ocean .heart-lost::after, .hud-ocean .heart-gain::after { display: none; }
+  .ocean-hearts.is-full .oh-body, .oh-lost .oh-body, .oh-gain .oh-body, .hud-ocean .oh-lost, .hud-ocean .hud-hearts:has(.oh-lost) { animation: none; }
+  .oh-break, .oh-shine { display: none; }
+  .hud-tier-fill { transition: none; }
+  .air-gauge[data-level="low"] { animation: none; box-shadow: 0 0 0 2px rgba(255, 45, 74, 0.9); }
+  .air-gauge.air-refill, .air-gauge.air-refill .air-fill::before { animation: none; }
+  .result-ocean::before, .result-bubble, .result-whale, .best-badge, .vt-goal { animation: none; }
+  .result-splash, .best-burst { display: none; }
+  .result-bubble { display: none; }
+  .vt-fill, .vt-pct, .tr-goal-bar i { transition: none; }
+  .vt-fill::after { animation: none; }
+  .vt-node.is-reached, .vt-node.is-reached .vt-check, .vt-need { animation: none; }
+  .vt-node.is-next { animation: none; box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.6); }
+  .tr-btn-primary, .tr-btn-secondary, .tr-redeem, .tr-btn-ghost, .tr-btn-dark, .tr-shop-card { transition: none; }
+}
+
+/* Mobile Vollbild: kein Scrollen/Bounce während Spiel */
+html:has(.mobile-stage),
+body:has(.mobile-stage) {
+  overscroll-behavior: none;
+  overflow: hidden;
+  height: 100%;
+}
+.mobile-stage canvas,
+.mobile-game {
+  touch-action: none;
+}
+
+/* Kein Kopier-/Lupen-Menü bei langem Antippen (Spiele + Startseite); Eingabefelder bleiben bedienbar */
+html, body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+img, canvas { -webkit-user-drag: none; }

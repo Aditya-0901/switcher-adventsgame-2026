@@ -1,0 +1,200 @@
+{
+  "method": "Seeded simplified bots; 2000 per level; weighted 50% average, 35% good, 15% precise; target reach 60/35/12/3%; thresholds rounded to 10/50 points; typical duration is median, not measured human playtime.",
+  "seed": 20261110,
+  "farbenlager": {
+    "thresholds": [
+      550,
+      900,
+      2100,
+      4000
+    ],
+    "reachPercent": [
+      58.3,
+      33.9,
+      12,
+      3
+    ],
+    "medianSeconds": {
+      "avg": 64.8,
+      "good": 81.5,
+      "pro": 127.5
+    },
+    "medianScore": {
+      "avg": 425,
+      "good": 860,
+      "pro": 2775
+    },
+    "rules": "Actual 72px product aspect ratios and pool; Blanc/Marine from 30s; assignments and false labels use shared config; first trap pause; each 10 correct actions including pass-through rewards a heart or +20. Threshold-dependent trap calibrated iteratively.",
+    "cappedGames": 0,
+    "supersededBy": "currentThresholds (customer decision 2026-11-11)"
+  },
+  "geschenkturm": {
+    "thresholds": [
+      440,
+      750,
+      1200,
+      1850
+    ],
+    "simulatedThresholds": [
+      440,
+      750,
+      1200,
+      1850
+    ],
+    "reachPercentSimulated": [
+      60.4,
+      34.7,
+      12.3,
+      3.0
+    ],
+    "medianSeconds": {
+      "avg": 96.9,
+      "good": 153.3,
+      "pro": 226.5
+    },
+    "medianScore": {
+      "avg": 360,
+      "good": 770,
+      "pro": 1480
+    },
+    "rules": "Customer test: landing error ±22/±14/±8 px plus pendulum/trolley timing error. Simulated thresholds adopted (customer decision after comparing with guide values 400/750/1500/2300).",
+    "cappedGames": 0,
+    "supersededBy": "currentThresholds (customer decision 2026-11-11)"
+  },
+  "bescherung": {
+    "thresholds": [
+      300,
+      500,
+      800,
+      1100
+    ],
+    "reachPercent": [
+      77.9,
+      38.5,
+      12.5,
+      3.5
+    ],
+    "rules": "Full aiming line all game; house speed 36→52 px/s by 60 s, then +10% every 12 s; realistic bots sigma 25/16/9 px. No roof gingerbread heart; hearts only via series of 8 delivered houses in a row (customer choice). 5% threshold lowered to 300 by customer decision (not calibrated). Reach = mean of 8 seeds × 2000 bots per level.",
+    "seriesVariants": {
+      "none": [
+        59.4,
+        35.5,
+        11.2,
+        2.6
+      ],
+      "6": [
+        64.0,
+        40.0,
+        13.2,
+        4.0
+      ],
+      "8": [
+        63.0,
+        38.5,
+        12.5,
+        3.5
+      ],
+      "10": [
+        61.2,
+        37.9,
+        12.0,
+        3.2
+      ],
+      "12": [
+        59.9,
+        36.9,
+        11.9,
+        3.1
+      ],
+      "note": "Variant reach values computed with the former 370/500/800/1100 thresholds."
+    },
+    "supersededBy": "currentThresholds (customer decision 2026-11-11)"
+  },
+  "currentThresholds": {
+    "source": "CUSTOMER DECISION 2026-11-11 - NOT CALIBRATED. Upper tiers lowered because real players score below the bots; real playtests to follow. Bots unchanged; reachPercent is bot info only (seed 20261110, 2000 per level, mix 50/35/15).",
+    "games": {
+      "tauchgang": {
+        "thresholds": [
+          130,
+          200,
+          280,
+          420
+        ],
+        "reachPercent": [
+          62.9,
+          36.9,
+          21.5,
+          8.8
+        ],
+        "previousThresholds": [
+          130,
+          200,
+          360,
+          600
+        ]
+      },
+      "farbenlager": {
+        "thresholds": [
+          550,
+          900,
+          1500,
+          2600
+        ],
+        "reachPercent": [
+          58.6,
+          33.9,
+          17.8,
+          8.0
+        ],
+        "previousThresholds": [
+          550,
+          900,
+          2100,
+          4000
+        ],
+        "note": "Label trap now active between 1500 and 2599."
+      },
+      "geschenkturm": {
+        "thresholds": [
+          440,
+          750,
+          1000,
+          1400
+        ],
+        "reachPercent": [
+          60.4,
+          34.7,
+          17.7,
+          8.7
+        ],
+        "previousThresholds": [
+          440,
+          750,
+          1200,
+          1850
+        ]
+      },
+      "bescherung": {
+        "thresholds": [
+          300,
+          500,
+          650,
+          850
+        ],
+        "reachPercent": [
+          78.0,
+          38.4,
+          21.3,
+          10.5
+        ],
+        "previousThresholds": [
+          300,
+          500,
+          800,
+          1100
+        ],
+        "note": "Reach = mean of 8 seeds x 2000 bots per level."
+      }
+    }
+  }
+}

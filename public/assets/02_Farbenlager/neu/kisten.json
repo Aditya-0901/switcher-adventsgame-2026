@@ -1,0 +1,12 @@
+{
+ "hinweis": "Kisten im Stil offener Kartonschachtel, @2x PNG 480x420, logisch 120x105. Beschriftung ist eingezeichnet. Dateiname: kiste_<farbe>_<beschriftung>_<seite>.png",
+ "logisch_px": [120, 105],
+ "farben": ["lavender", "gris_chine", "petrol", "blanc", "marine"],
+ "beschriftung": "Normalfall: beschriftung = farbe. Falle: beschriftung = andere Farbe (alle 25 Kombinationen vorhanden).",
+ "seite": {
+  "rechts": "Etikett auf der rechten Seitenfläche -> für die LINKE Kiste (zeigt zum Förderband)",
+  "links": "Etikett auf der linken Seitenfläche -> für die RECHTE Kiste (zeigt zum Förderband)",
+  "untere Kiste": "Variante links verwenden"
+ },
+ "leer": "kiste_leer.png ohne Etikett"
+}

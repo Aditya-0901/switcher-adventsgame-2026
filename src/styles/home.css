@@ -1,0 +1,1113 @@
+/*
+ * Startseite (src/routes/start.tsx) – wird nur dort geladen (head links). Farben ausschliesslich aus den
+ * Switcher-Tokens in src/styles.css (eingefroren, hier nur gelesen). Zurückhaltende Animationen; bei
+ * prefers-reduced-motion: kein Schneefall, kein Schlitten, keine Bewegung – nur kurze Überblendungen.
+ */
+
+/* Variablen auch für den Dialog und sein Overlay: beide liegen im Portal ausserhalb von .home */
+.home,
+.home-dialog,
+.home-overlay {
+  --home-night: color-mix(in oklab, var(--sw-deep) 70%, var(--sw-black));
+  --home-night-soft: color-mix(in oklab, var(--sw-deep) 88%, var(--sw-white));
+  --home-moon: color-mix(in oklab, var(--sw-yellow) 30%, var(--sw-white));
+  --home-radius: 28px;
+  --home-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px -16px oklch(0.25 0.04 160 / 0.45);
+  --home-shadow-lift: 0 2px 4px oklch(0 0 0 / 0.06), 0 22px 44px -18px oklch(0.25 0.04 160 / 0.55);
+}
+.home {
+  --home-forest: color-mix(in oklab, var(--sw-green) 42%, var(--sw-black));
+  --home-pine: color-mix(in oklab, var(--sw-green) 68%, var(--sw-black));
+  --home-emerald: oklch(0.52 0.09 165);
+  /* warmes Gold in derselben Helligkeit wie Switcher-Grün (#577b67, L≈0.545): tönt, ohne aufzuhellen */
+  --home-warm: oklch(0.54 0.11 100);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background-color: var(--home-pine);
+  color: var(--sw-black);
+}
+/* Überscrollen (Mobil) zeigt Waldgrün statt Weiss – nur auf der Startseite */
+html:has(.home) {
+  background-color: color-mix(in oklab, var(--sw-green) 42%, var(--sw-black));
+}
+
+/* ---------- Seitenhintergrund (PageBackdrop) ---------- */
+/* Fest im Viewport, hinter allen Inhalten: Verlauf Salbei → Waldgrün, Smaragd-Schimmer, warmes Licht von oben.
+   Nirgends heller als Switcher-Grün: weisse Überschriften behalten überall mindestens ~4.7:1 Kontrast. */
+.home-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70% 55% at 50% -12%,
+      color-mix(in oklab, var(--home-warm) 55%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      42% 38% at 92% 28%,
+      color-mix(in oklab, var(--home-emerald) 42%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      52% 44% at 4% 74%,
+      color-mix(in oklab, var(--home-emerald) 26%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, var(--sw-green) 0%, var(--home-pine) 52%, var(--home-forest) 100%);
+}
+.home-sky-glow {
+  position: absolute;
+  left: 50%;
+  top: -30vh;
+  width: 130vmax;
+  height: 80vh;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--home-warm) 45%, transparent),
+    transparent
+  );
+  opacity: 0.6;
+  animation: home-sky-breathe 16s ease-in-out infinite;
+}
+@keyframes home-sky-breathe {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* Schnee: je Tiefe ein Element mit gekacheltem Punktmuster; wandert nahtlos genau eine Kachelhöhe nach unten */
+.home-sky-snow {
+  --r: 1px;
+  --tile: 240px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--tile));
+  height: calc(100% + var(--tile));
+  opacity: var(--o, 0.5);
+  background-image:
+    radial-gradient(
+      circle at 11% 14%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    ),
+    radial-gradient(
+      circle at 37% 63%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    ),
+    radial-gradient(
+      circle at 58% 27%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    ),
+    radial-gradient(
+      circle at 79% 81%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    ),
+    radial-gradient(
+      circle at 91% 46%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    ),
+    radial-gradient(
+      circle at 24% 92%,
+      var(--sw-white) 0 var(--r),
+      transparent calc(var(--r) + 0.7px)
+    );
+  background-size: var(--tile) var(--tile);
+  animation: home-sky-fall var(--fall, 40s) linear infinite;
+  will-change: transform;
+}
+.home-sky-snow-far {
+  --r: 0.9px;
+  --tile: 210px;
+  --o: 0.26;
+  --fall: 48s;
+}
+.home-sky-snow-mid {
+  --r: 1.5px;
+  --tile: 330px;
+  --o: 0.32;
+  --fall: 36s;
+  background-position: 70px 40px;
+}
+.home-sky-snow-near {
+  --r: 2.2px;
+  --tile: 470px;
+  --o: 0.4;
+  --fall: 27s;
+  background-position: 190px 120px;
+}
+@keyframes home-sky-fall {
+  to {
+    transform: translate3d(0, var(--tile), 0);
+  }
+}
+
+/* Sterne: winzig, nur oben, funkeln versetzt */
+.home-sky-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--sw-white);
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--sw-white) 55%, transparent);
+  opacity: 0.25;
+  animation: home-sky-twinkle var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes home-sky-twinkle {
+  50% {
+    opacity: 0.9;
+    transform: scale(1.5);
+  }
+}
+
+/* Leuchtende Teilchen: warmes Gold, steigen langsam auf und verblassen */
+.home-sky-glint {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sw-yellow) 65%, var(--sw-white));
+  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--sw-yellow) 40%, transparent);
+  opacity: 0;
+  animation: home-sky-rise var(--d) linear var(--delay) infinite;
+}
+@keyframes home-sky-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16px, -38vh, 0);
+  }
+}
+
+/* Glitzer: erscheint selten (alle 24 s je Stelle, versetzt) und nur kurz */
+.home-sky-sparkle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: color-mix(in oklab, var(--sw-yellow) 40%, var(--sw-white));
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  transform: scale(0.2);
+  animation: home-sky-sparkle 24s ease-in-out var(--delay) infinite;
+}
+@keyframes home-sky-sparkle {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  92% {
+    opacity: 0.85;
+    transform: scale(1) rotate(45deg);
+  }
+  96% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg);
+  }
+}
+
+/* Spiel-Dialog offen: Hintergrund steht still (ruhig hinter der Unschärfe, keine Neuberechnung je Bild) */
+body:has(.home-dialog) .home-sky,
+body:has(.home-dialog) .home-sky * {
+  animation-play-state: paused;
+}
+
+/* Mobil: halb so viele Sterne und Teilchen */
+@media (max-width: 640px) {
+  .home-sky-star:nth-of-type(2n),
+  .home-sky-glint:nth-of-type(2n) {
+    display: none;
+  }
+  .home-sky-snow-near {
+    --tile: 380px;
+  }
+}
+
+/* Reduzierte Bewegung: kein Schnee, keine Teilchen, kein Glitzer; Sterne und Licht stehen still */
+@media (prefers-reduced-motion: reduce) {
+  .home-sky-snow,
+  .home-sky-glint,
+  .home-sky-sparkle {
+    display: none;
+  }
+  .home-sky-star,
+  .home-sky-glow {
+    animation: none;
+  }
+  .home-sky-star {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Kopfzeile ---------- */
+.home-logo {
+  background: var(--sw-white);
+  border-radius: 14px;
+  box-shadow: var(--home-shadow);
+}
+
+/* ---------- Hero ---------- */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: var(--home-radius);
+  background:
+    radial-gradient(90% 70% at 82% 8%, var(--home-night-soft) 0%, transparent 60%),
+    var(--home-night);
+  color: var(--sw-white);
+  box-shadow: var(--home-shadow);
+}
+.home-hero-ground {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 14%;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--sw-white) 8%, transparent),
+    color-mix(in oklab, var(--sw-white) 3%, transparent)
+  );
+  border-radius: 60% 60% 0 0 / 50% 50% 0 0;
+  transform: scaleX(1.25);
+}
+.home-moon {
+  position: absolute;
+  top: 34px;
+  right: 9%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset -13px 9px 0 0 var(--home-moon);
+  transform: rotate(-12deg);
+  z-index: 0;
+}
+.home-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--sw-white);
+  opacity: 0.55;
+  z-index: 0;
+}
+
+/* Schneefall: wenige Flocken nur im Hero, nur transform/opacity (GPU), deterministische Positionen */
+.home-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-snow i {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--sw-white);
+  opacity: var(--o);
+  animation: home-snow var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+@keyframes home-snow {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 760px, 0);
+  }
+}
+
+/* Schlitten: zieht selten und langsam über den Himmel, dazwischen lange Pause */
+.home-sleigh {
+  position: absolute;
+  top: 16px;
+  left: -170px;
+  width: 140px;
+  z-index: 0;
+  opacity: 0.92;
+  animation: home-sleigh 30s linear 2.5s infinite;
+  will-change: transform;
+}
+@keyframes home-sleigh {
+  /* bleibt im Himmelsstreifen über dem Text (sanfter Steigflug) */
+  0% {
+    transform: translate3d(0, 14px, 0);
+  }
+  18% {
+    transform: translate3d(calc(50cqw + 85px), 6px, 0);
+  }
+  36% {
+    transform: translate3d(calc(100cqw + 340px), 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100cqw + 340px), 0, 0);
+  }
+}
+
+.home-whale {
+  animation: wal-bob 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 18px 24px oklch(0 0 0 / 0.28));
+}
+.home-gift {
+  animation: home-gift 5.5s ease-in-out infinite;
+}
+@keyframes home-gift {
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+
+/* ---------- Schaltflächen ---------- */
+.home-btn {
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.16s ease;
+}
+.home-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px oklch(0 0 0 / 0.45);
+}
+.home-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.home-btn:focus-visible,
+.home-card:focus-visible,
+.home-close:focus-visible {
+  outline: 3px solid var(--sw-yellow);
+  outline-offset: 3px;
+}
+.home-btn-ghost {
+  background: transparent;
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* ---------- Spielkarten ---------- */
+/* Ein System für alle vier Spiele: Szene oben, die in eine tiefe Fläche in der Spielfarbe übergeht (--card-tint),
+   weisse Schrift darauf (Kontrast ≥ 7:1), feine goldene Kante. Hover nur mit Maus (kein «klebender» Hover mobil). */
+.home-card {
+  --card-deep: color-mix(in oklab, var(--card-tint, var(--sw-deep)) 58%, var(--sw-black));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--card-deep);
+  color: var(--sw-white);
+  text-align: left;
+  box-shadow: var(--home-shadow);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s ease;
+}
+.home-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sw-yellow) 26%, transparent);
+  transition: box-shadow 0.35s ease;
+}
+.home-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+/* Bild verschmilzt nach unten mit der Kartenfläche */
+.home-card-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 58%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--card-deep) 70%, transparent) 62%,
+    var(--card-deep)
+  );
+}
+.home-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Lichtschimmer: zieht beim Darüberfahren einmal über das Bild (springt ohne Übergang zurück) */
+.home-card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in oklab, var(--sw-white) 26%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+}
+/* Advent-Nummer wie ein Kalendertürchen */
+.home-card-door,
+.home-dialog-door {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in oklab, var(--sw-yellow) 72%, transparent);
+  background: color-mix(in oklab, var(--card-deep) 82%, transparent);
+  color: var(--sw-yellow);
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 6px 16px -8px oklch(0 0 0 / 0.6);
+}
+.home-card-door {
+  left: 14px;
+  top: 14px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.15rem;
+}
+.home-card-now {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  background: var(--sw-yellow);
+  color: var(--sw-black);
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px -8px oklch(0 0 0 / 0.6);
+}
+.home-card-now-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sw-black);
+}
+.home-card-now-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--sw-black);
+  animation: home-pulse 2.4s ease-out infinite;
+}
+@keyframes home-pulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.home-card-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 4px 20px 20px;
+}
+.home-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+/* Trennpunkt hängt am Advent – bricht die Zeile um, steht er am Zeilenende statt am Anfang */
+.home-card-advent {
+  color: color-mix(in oklab, var(--sw-yellow) 88%, var(--sw-white));
+}
+.home-card-advent::after {
+  content: "·";
+  margin-left: 7px;
+  color: color-mix(in oklab, var(--sw-white) 50%, transparent);
+}
+.home-card-date {
+  font-weight: 700;
+  color: color-mix(in oklab, var(--sw-white) 76%, transparent);
+}
+.home-card-title {
+  margin-top: 6px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.home-card-text {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  color: color-mix(in oklab, var(--sw-white) 80%, transparent);
+}
+.home-card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in oklab, var(--sw-white) 12%, transparent);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.home-card-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sw-white) 14%, transparent);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+@media (min-width: 640px) {
+  .home-card-media {
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (min-width: 1024px) {
+  .home-card-media {
+    aspect-ratio: 5 / 6;
+  }
+}
+@media (hover: hover) {
+  .home-card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      var(--home-shadow-lift),
+      0 18px 50px -24px color-mix(in oklab, var(--sw-yellow) 45%, transparent);
+  }
+  .home-card:hover::after {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sw-yellow) 62%, transparent);
+  }
+  .home-card:hover .home-card-art {
+    transform: scale(1.05);
+  }
+  .home-card:hover .home-card-sheen {
+    transform: translateX(120%);
+    transition: transform 1.1s cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+  .home-card:hover .home-card-arrow {
+    background: var(--sw-yellow);
+    color: var(--sw-black);
+    transform: translateX(2px);
+  }
+}
+.home-card:active {
+  transform: translateY(-2px) scale(0.99);
+}
+
+/* ---------- Spiel-Dialog ---------- */
+.home-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  /* Waldgrün-Nacht, leicht abgedunkelt; nur die Standard-Eigenschaft (der CSS-Optimierer fasst sie sonst zur
+     -webkit-Variante zusammen, die Chrome ignoriert) */
+  background: oklch(0.17 0.03 165 / 0.5);
+  backdrop-filter: blur(8px) saturate(0.85);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .home-overlay {
+    background: oklch(0.17 0.03 165 / 0.7);
+  }
+}
+.home-overlay[data-state="open"] {
+  animation: home-fade-in 0.28s ease-out;
+}
+.home-overlay[data-state="closed"] {
+  animation: home-fade-out 0.2s ease-in forwards;
+}
+.home-dialog {
+  --card-deep: color-mix(in oklab, var(--card-tint, var(--sw-deep)) 58%, var(--sw-black));
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(1060px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  border-radius: 24px;
+  background: var(--sw-white);
+  color: var(--sw-black);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--sw-yellow) 22%, transparent),
+    0 40px 120px -30px oklch(0 0 0 / 0.65);
+}
+.home-dialog:focus {
+  outline: none;
+}
+/* Nur der Inhalt scrollt (mobil) – der Schliessen-Knopf bleibt immer sichtbar */
+.home-dialog-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.home-dialog[data-state="open"] {
+  animation: home-dialog-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.home-dialog[data-state="closed"] {
+  animation: home-dialog-out 0.2s ease-in forwards;
+}
+.home-dialog-grid {
+  display: grid;
+}
+
+/* Bühne: Spielszene in der Spielfarbe */
+.home-dialog-stage {
+  position: relative;
+  isolation: isolate;
+  height: 15rem;
+  overflow: hidden;
+  background: var(--card-deep);
+}
+.home-dialog-shot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.home-dialog-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, var(--sw-white) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 84% 12%, var(--sw-white) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 90% 64%, var(--sw-white) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 8% 78%, var(--sw-white) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70% 90%, var(--sw-white) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 26% 44%, var(--sw-white) 0 0.9px, transparent 1.6px);
+  opacity: 0.55;
+  animation: home-stars 5.5s ease-in-out infinite;
+}
+@keyframes home-stars {
+  50% {
+    opacity: 0.95;
+  }
+}
+.home-dialog-door {
+  left: 16px;
+  top: 16px;
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+}
+@media (min-width: 640px) {
+  .home-dialog-stage {
+    height: 19rem;
+  }
+}
+/* Ab Tablet: ganze Szene im Telefonformat, dahinter dieselbe Szene weich verschwommen und ein warmer Schein */
+@media (min-width: 768px) {
+  .home-dialog-grid {
+    grid-template-columns: minmax(320px, 0.82fr) minmax(0, 1.18fr);
+  }
+  .home-dialog-stage {
+    display: grid;
+    place-items: center;
+    height: auto;
+    padding: 44px 32px;
+  }
+  .home-dialog-stage::before {
+    content: "";
+    position: absolute;
+    inset: -48px;
+    z-index: -1;
+    background: var(--shot) center / cover no-repeat;
+    filter: blur(32px) saturate(1.15);
+    opacity: 0.5;
+  }
+  .home-dialog-stage::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 0;
+    width: 120%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--sw-yellow) 22%, transparent),
+      transparent
+    );
+  }
+  .home-dialog-stars {
+    z-index: 0;
+  }
+  .home-dialog-shot {
+    width: auto;
+    height: min(560px, calc(100dvh - 136px));
+    aspect-ratio: 390 / 844;
+    border-radius: 30px;
+    box-shadow:
+      0 0 0 5px oklch(0.17 0.01 250),
+      0 0 0 6px color-mix(in oklab, var(--sw-white) 22%, transparent),
+      0 34px 60px -20px oklch(0 0 0 / 0.7);
+  }
+}
+
+/* Inhalt */
+.home-dialog-body {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 0;
+}
+.home-dialog-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--sw-green) 12%, var(--sw-white));
+  color: color-mix(in oklab, var(--sw-green) 80%, var(--sw-black));
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+/* kleiner goldener Stern (gezeichnet, ohne Text für Vorleseprogramme) */
+.home-dialog-kicker::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  background: oklch(0.78 0.15 85);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.home-dialog-title {
+  margin-top: 12px;
+  padding-right: 48px;
+  font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.home-dialog-lead {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--sw-black) 76%, transparent);
+}
+.home-howto {
+  margin-top: 22px;
+  padding: 18px 18px 18px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--sw-green) 16%, transparent);
+  background: color-mix(in oklab, var(--sw-green) 6%, var(--sw-white));
+}
+.home-howto-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--sw-green) 85%, var(--sw-black));
+}
+.home-howto-steps {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.home-howto-steps li {
+  display: flex;
+  gap: 12px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.home-howto-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--sw-green);
+  color: var(--sw-white);
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+.home-howto-keys {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklab, var(--sw-green) 14%, transparent);
+  font-size: 0.8rem;
+  color: color-mix(in oklab, var(--sw-black) 64%, transparent);
+}
+.home-dialog-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 16px;
+  padding: 6px 13px 6px 11px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--sw-yellow) 32%, var(--sw-white));
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+/* Aktionen: mobil am unteren Rand des Fensters angeheftet, damit JETZT SPIELEN immer erreichbar ist */
+.home-dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 20px -22px 0;
+  padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+  background: var(--sw-white);
+  box-shadow: 0 -14px 24px -18px oklch(0 0 0 / 0.35);
+}
+.home-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-dialog-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.home-dialog-btn:disabled {
+  opacity: 0.45;
+}
+.home-dialog-note {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--sw-black) 62%, transparent);
+}
+@media (min-width: 640px) {
+  .home-dialog-actions {
+    flex-direction: row;
+  }
+}
+@media (min-width: 768px) {
+  /* Inhalt mittig neben der Szene statt Lücke über den Knöpfen */
+  .home-dialog-body {
+    justify-content: center;
+    padding: 44px 44px 40px;
+  }
+  .home-howto {
+    padding: 20px 22px;
+  }
+  .home-howto-keys {
+    display: flex;
+  }
+  .home-dialog-footer {
+    position: static;
+    margin: 0;
+    padding: 30px 0 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* Schliessen: immer oben rechts sichtbar (liegt ausserhalb des scrollenden Inhalts) */
+.home-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--sw-black);
+  background: color-mix(in oklab, var(--sw-white) 92%, transparent);
+  box-shadow: 0 2px 12px oklch(0 0 0 / 0.2);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.home-close:hover {
+  transform: rotate(90deg);
+  background: var(--sw-white);
+}
+
+/* Öffnen: Fenster gleitet sanft hoch, Szene setzt sich, Inhalt erscheint leicht gestaffelt */
+.home-dialog[data-state="open"] .home-dialog-shot {
+  animation: home-shot-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.home-dialog[data-state="open"] .home-dialog-body > * {
+  animation: home-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.home-dialog[data-state="open"] .home-dialog-body > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.home-dialog[data-state="open"] .home-dialog-body > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.home-dialog[data-state="open"] .home-dialog-body > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.home-dialog[data-state="open"] .home-dialog-body > :nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+@keyframes home-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes home-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes home-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48.5%) scale(0.97);
+  }
+}
+@keyframes home-shot-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Rangliste ---------- */
+.home-rank-up {
+  color: var(--sw-green);
+}
+.home-rank-down {
+  color: oklch(0.55 0.17 25);
+}
+
+/* Kleinere Bildschirme: weniger Flocken */
+@media (max-width: 640px) {
+  .home-snow i:nth-child(n + 13) {
+    display: none;
+  }
+  .home-sleigh {
+    width: 96px;
+    top: 6px;
+  }
+}
+
+/* Reduzierte Bewegung: nichts zieht, fällt oder hüpft; Dialog nur kurz überblendet */
+@media (prefers-reduced-motion: reduce) {
+  .home-snow,
+  .home-sleigh,
+  .home-card-sheen {
+    display: none;
+  }
+  .home-whale,
+  .home-gift,
+  .home-card-now-dot::after,
+  .home-dialog-stars {
+    animation: none;
+  }
+  .home-card,
+  .home-card::after,
+  .home-card-art,
+  .home-card-arrow,
+  .home-btn,
+  .home-close {
+    transition: none;
+  }
+  .home-card:hover,
+  .home-card:active,
+  .home-card:hover .home-card-art,
+  .home-card:hover .home-card-arrow,
+  .home-btn:hover:not(:disabled),
+  .home-close:hover {
+    transform: none;
+  }
+  .home-dialog[data-state="open"],
+  .home-overlay[data-state="open"] {
+    animation: home-fade-in 0.12s linear;
+  }
+  .home-dialog[data-state="closed"],
+  .home-overlay[data-state="closed"] {
+    animation: home-fade-out 0.12s linear forwards;
+  }
+  .home-dialog[data-state="open"] .home-dialog-shot,
+  .home-dialog[data-state="open"] .home-dialog-body > * {
+    animation: none;
+  }
+}

@@ -1,0 +1,451 @@
+/*
+ * Farbenlager – eigenes Erscheinungsbild (nur Farbenlager): Lager-HUD (GameShell theme="warehouse"), Serien-Anzeige,
+ * Ergebnis (FarbenlagerResult). Alle Regeln sind über .hud-warehouse bzw. wh-/fr-Präfixe begrenzt.
+ */
+
+/* ---------- HUD: helle, warme Chips (Holz/Salbei), gleiche Höhe wie bisher (HUD_H 117) ---------- */
+.hud-warehouse .hud-chip {
+  background: linear-gradient(180deg, #fffdf7, #f2ead8);
+  color: #1b1b19;
+  box-shadow:
+    0 4px 12px rgba(70, 52, 24, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(150, 112, 60, 0.28);
+}
+.hud-warehouse .hud-score-num {
+  color: #2f5d48;
+  text-shadow: none;
+}
+.hud-warehouse .hud-score-unit {
+  color: #5c6b62;
+  opacity: 1;
+}
+.hud-warehouse .hud-score {
+  padding-bottom: 5px;
+}
+.hud-warehouse .hud-tier {
+  background: rgba(70, 52, 24, 0.14);
+}
+.hud-warehouse .hud-hearts {
+  padding: 3px 8px;
+}
+.hud-warehouse .hud-hearts .ocean-heart {
+  filter: drop-shadow(0 1px 1.5px rgba(70, 30, 20, 0.35));
+}
+.hud-warehouse .score-bump {
+  animation: wh-score-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes wh-score-bump {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(255, 212, 0, 0.8),
+      0 4px 12px rgba(70, 52, 24, 0.22);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 9px rgba(255, 212, 0, 0),
+      0 4px 12px rgba(70, 52, 24, 0.22);
+  }
+}
+.hud-warehouse .hud-btn {
+  color: #2f3b35;
+  background: linear-gradient(180deg, #fffdf7, #f2ead8);
+  box-shadow:
+    0 4px 12px rgba(70, 52, 24, 0.22),
+    inset 0 0 0 1px rgba(150, 112, 60, 0.28);
+}
+.hud-warehouse .hud-btn:focus-visible {
+  outline: 2px solid #2f5d48;
+  outline-offset: 2px;
+}
+
+/* ---------- Serien-Anzeige (Mitte des HUD) ---------- */
+.wh-streak {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf7, #f2ead8);
+  box-shadow:
+    0 4px 12px rgba(70, 52, 24, 0.22),
+    inset 0 0 0 1px rgba(150, 112, 60, 0.28);
+  color: #1b1b19;
+  white-space: nowrap;
+}
+.wh-mult {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e9e2d0;
+  color: #6b6556;
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.wh-streak.is-hot .wh-mult {
+  background: linear-gradient(180deg, #fff27a, #ffd400);
+  color: #1b1b19;
+  box-shadow: 0 0 0 2px rgba(224, 168, 0, 0.45);
+}
+.wh-streak.is-max .wh-mult {
+  background: linear-gradient(180deg, #ffe066, #ff9f1c);
+}
+.wh-streak-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.wh-streak-count {
+  font-size: 12px;
+  font-weight: 800;
+}
+.wh-streak-next {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6b6556;
+}
+.wh-streak-bar {
+  position: relative;
+  width: 54px;
+  height: 4px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(70, 52, 24, 0.14);
+}
+.wh-streak-bar i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: #2f5d48;
+  transition: transform 0.25s ease-out;
+}
+.wh-streak.is-up {
+  animation: wh-up 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wh-streak.is-broken {
+  animation: wh-broken 0.5s ease-out;
+}
+@keyframes wh-up {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+    box-shadow:
+      0 0 0 6px rgba(255, 212, 0, 0.45),
+      0 4px 12px rgba(70, 52, 24, 0.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes wh-broken {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-2deg);
+    background: #ffd9dd;
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-warehouse .score-bump,
+  .wh-streak.is-up,
+  .wh-streak.is-broken {
+    animation: none;
+  }
+  .wh-streak-bar i {
+    transition: none;
+  }
+}
+
+/* ---------- Ergebnis (FarbenlagerResult): Lager-Kopf, Wal springt aus der Kiste, Strecke im Lager-Look ---------- */
+.fr {
+  background: linear-gradient(180deg, #eef1ea 0%, #f3f2ec 45%, var(--muted) 100%);
+}
+.fr-hero {
+  min-height: 300px;
+  color: #1b1b19;
+  background-color: #a3b4a8;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(250, 244, 226, 0.5) 0%,
+      rgba(210, 200, 170, 0.35) 55%,
+      rgba(120, 104, 74, 0.45) 100%
+    ),
+    var(--fr-bg, none);
+  background-size: cover;
+  background-position: center 30%;
+}
+/* Lichterkette über dem Kopf */
+.fr-garland {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 0;
+  height: 26px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+      ellipse 60% 100% at 50% 0%,
+      transparent 62%,
+      rgba(40, 70, 50, 0.6) 64%,
+      transparent 68%
+    )
+    0 0 / 76px 26px repeat-x;
+}
+.fr-garland i {
+  position: absolute;
+  top: calc(10px + (var(--k) * 37) % 6 * 1px);
+  left: calc(var(--k) * 38px + 8px);
+  width: 8px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45%;
+  background: hsl(calc(var(--k) * 67deg) 85% 62%);
+  box-shadow: 0 0 9px 2px hsl(calc(var(--k) * 67deg) 95% 70% / 0.7);
+  animation: fr-twinkle 2.4s ease-in-out calc(var(--k) * -0.37s) infinite;
+}
+@keyframes fr-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.fr-eyebrow {
+  background: rgba(27, 27, 25, 0.78);
+  box-shadow: none;
+}
+/* Wal in der offenen Kiste (Original-Grafiken); springt beim Öffnen heraus, bei Erfolg mit Konfetti. */
+.fr-mascot {
+  position: absolute;
+  right: 6px;
+  top: 50px;
+  width: 150px;
+  height: 186px;
+}
+.fr-crate {
+  position: absolute;
+  left: 13px;
+  bottom: 0;
+  filter: drop-shadow(0 10px 10px rgba(60, 40, 15, 0.35));
+}
+.fr-whale {
+  position: absolute;
+  left: 4px;
+  bottom: 76px;
+  transform-origin: 50% 100%;
+  animation:
+    fr-whale-pop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both,
+    fr-whale-bob 3.2s ease-in-out 1.05s infinite;
+}
+.fr-mascot.is-party .fr-whale {
+  animation:
+    fr-whale-pop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both,
+    fr-whale-hop 1.1s ease-in-out 1.55s 3,
+    fr-whale-bob 3.2s ease-in-out 4.85s infinite;
+}
+@keyframes fr-whale-pop {
+  0% {
+    transform: translateY(70px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-12px) rotate(-5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fr-whale-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-18px) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(0) scaleY(0.94);
+  }
+}
+@keyframes fr-whale-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.fr-confetti {
+  position: absolute;
+  right: 80px;
+  top: 132px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fr-confetti i {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  animation: fr-confetti 1.5s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+@keyframes fr-confetti {
+  0% {
+    transform: rotate(calc(var(--k) * 20deg - 170deg)) translateY(0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--k) * 20deg - 170deg)) translateY(calc(-60px - var(--k) % 4 * 14px))
+      rotate(400deg);
+    opacity: 0;
+  }
+}
+.fr-score-label {
+  color: #2f3b35;
+  opacity: 1;
+}
+.fr-score {
+  margin-top: 2px;
+  font-size: 84px;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #1b1b19;
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.7),
+    0 0 26px rgba(255, 246, 200, 0.9);
+}
+.fr-best {
+  max-width: 220px;
+}
+.fr-best-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(255, 253, 247, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(150, 112, 60, 0.3);
+}
+.fr-best-chip strong {
+  font-weight: 900;
+  color: #2f5d48;
+}
+.fr-best-gap {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2f3b35;
+}
+.fr-demo {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2f3b35;
+}
+/* Unterkante: Förderband statt Welle */
+.fr-belt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #c9ccc6 0 30px, #b5b9b2 30px 32px), #c9ccc6;
+  box-shadow:
+    inset 0 3px 0 #6f7a72,
+    inset 0 -2px 0 #eef1ea;
+}
+.fr-card {
+  margin-top: -30px;
+  box-shadow:
+    0 18px 40px -18px rgba(60, 45, 20, 0.4),
+    0 2px 6px rgba(60, 45, 20, 0.1);
+}
+.fr .vt-best {
+  border-left-color: #2f5d48;
+}
+.fr .vt-best-label {
+  color: #2f5d48;
+}
+.fr .vt-need {
+  background: #2f5d48;
+}
+.fr .vt-need::after {
+  border-top-color: #2f5d48;
+}
+.fr-redeem {
+  background: linear-gradient(180deg, #3b6f57, #2f5d48);
+  box-shadow: 0 8px 18px -8px rgba(47, 93, 72, 0.7);
+}
+.fr .tr-btn-primary:focus-visible,
+.fr .tr-btn-secondary:focus-visible,
+.fr .tr-redeem:focus-visible,
+.fr .tr-btn-ghost:focus-visible,
+.fr .tr-btn-dark:focus-visible,
+.fr .tr-shop-card:focus-visible {
+  outline-color: #2f5d48;
+}
+.fr-shop-stack {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px 6px 8px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eef3f0 75%);
+}
+.fr-shop-item {
+  display: block;
+  width: 46px;
+  margin-right: -8px;
+}
+.fr-shop-item:last-child {
+  margin-right: 0;
+}
+.fr-shop-item > * {
+  width: 64px !important;
+  height: auto !important;
+  max-width: none;
+  margin-left: -9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-garland i,
+  .fr-whale,
+  .fr-mascot.is-party .fr-whale {
+    animation: none;
+  }
+  .fr-confetti {
+    display: none;
+  }
+}

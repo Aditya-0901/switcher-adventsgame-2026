@@ -1,0 +1,571 @@
+/*
+ * Geschenkturm – Erscheinungsbild «Hafen-Geschenkwerkstatt» (nur Geschenkturm, freigegeben 16.11.2026):
+ * HUD (GameShell theme="workshop"), Meldungen/Hinweis während des Spiels (body.gt-page), Hintergrund neben dem Spiel auf
+ * breiten Bildschirmen und Ergebnis (gr-…). Alle Regeln sind über .hud-workshop, body.gt-page bzw. gt-/gr-Präfixe begrenzt.
+ */
+
+/* ---------- HUD: Creme-Chips mit Goldrand, gleiche Höhe wie bisher (HUD_H 125) ---------- */
+.hud-workshop .hud-chip {
+  background: linear-gradient(180deg, #fffaf0, #fff1d6);
+  color: #1d1d1b;
+  box-shadow:
+    0 3px 0 #c9922a,
+    0 6px 14px rgba(20, 20, 60, 0.28),
+    inset 0 0 0 2px #f2c14e;
+}
+.hud-workshop .hud-score-num {
+  color: #1d1d1b;
+  text-shadow: none;
+}
+.hud-workshop .hud-score-unit {
+  color: #8a6a2a;
+  opacity: 1;
+}
+.hud-workshop .hud-tier {
+  background: rgba(201, 146, 42, 0.22);
+}
+.hud-workshop .hud-hearts {
+  padding: 3px 8px;
+}
+.hud-workshop .hud-hearts .ocean-heart {
+  filter: drop-shadow(0 1px 1.5px rgba(70, 30, 20, 0.35));
+}
+.hud-workshop .hud-btn {
+  color: #3b2a1a;
+  background: linear-gradient(180deg, #fffaf0, #fff1d6);
+  box-shadow:
+    0 3px 0 #c9922a,
+    0 6px 12px rgba(20, 20, 60, 0.25),
+    inset 0 0 0 2px #f2c14e;
+}
+.hud-workshop .hud-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.hud-workshop .score-bump {
+  animation: gt-score-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes gt-score-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Herzserie als Sterne */
+.hud-workshop .hud-star {
+  font-size: 13px;
+  line-height: 1;
+  color: #d8cdb6;
+  transition: color 0.2s;
+}
+.hud-workshop .hud-star.is-on {
+  color: #f2c14e;
+  text-shadow: 0 0 6px rgba(242, 193, 78, 0.85);
+  animation: gt-star-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.hud-workshop .hud-star-goal {
+  font-size: 10px;
+  color: #8a6a2a;
+  margin-left: 2px;
+}
+@keyframes gt-star-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Mitte: Lieferung, Geschenk-Fortschritt, Stabilität */
+.gt-center {
+  padding: 5px 10px 6px;
+  text-align: center;
+  min-width: 148px;
+}
+.gt-center-title {
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+.gt-gifts {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.gt-gifts i {
+  position: relative;
+  width: 10px;
+  height: 9px;
+  border-radius: 2px;
+  background: #e8dcc4;
+}
+.gt-gifts i.is-on {
+  background: #a8323e;
+}
+.gt-gifts i.is-on:nth-child(3n + 2) {
+  background: #1f6a73;
+}
+.gt-gifts i.is-on:nth-child(3n) {
+  background: #d9b400;
+}
+.gt-gifts i.is-on::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 2px;
+  height: 9px;
+  background: #f2c14e;
+}
+.gt-gifts i.is-new {
+  animation: gt-star-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.gt-gauge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 900;
+}
+.gt-gauge svg {
+  width: 40px;
+  height: 14px;
+}
+.gt-gauge.is-wobbly {
+  animation: gt-wobble 0.5s ease-in-out infinite;
+}
+@keyframes gt-wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+.gt-wind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 12px;
+  color: #1d1d1b;
+  background: linear-gradient(180deg, #fffaf0, #fff1d6);
+  box-shadow:
+    0 2px 0 #c9922a,
+    0 4px 10px rgba(20, 20, 60, 0.25),
+    inset 0 0 0 2px #f2c14e;
+}
+
+/* ---------- Meldungen und Hinweis im Spiel (body.gt-page) ---------- */
+body.gt-page .toast-pill {
+  color: #fff;
+  font-weight: 900;
+  border-radius: 6px;
+  background: linear-gradient(#5aa06e, #3f7d52);
+  box-shadow:
+    0 3px 0 #2a5a39,
+    0 8px 18px rgba(0, 0, 0, 0.3);
+}
+body.gt-page .toast-pill.toast-bad {
+  background: linear-gradient(#d43a4c, #a8323e);
+  box-shadow:
+    0 3px 0 #6e1d27,
+    0 8px 18px rgba(0, 0, 0, 0.3);
+}
+body.gt-page .game-hint {
+  color: #1d1d1b;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffaf0, #fff1d6);
+  box-shadow:
+    0 3px 0 #c9922a,
+    0 10px 24px rgba(20, 20, 60, 0.3),
+    inset 0 0 0 2px #f2c14e;
+}
+body.gt-page .game-hint .text-sw-yellow {
+  color: #a8323e;
+}
+
+/* ---------- Breite Bildschirme: Dämmerung, warmer Schein und Schnee neben dem Spiel ---------- */
+body.gt-page .bg-stage {
+  background:
+    radial-gradient(
+      ellipse 55% 70% at 50% 55%,
+      rgba(255, 196, 120, 0.28),
+      rgba(255, 196, 120, 0) 70%
+    ),
+    linear-gradient(#141a3a, #2a2f63 55%, #4a3b6a);
+}
+body.gt-page .phone-frame {
+  position: relative;
+  z-index: 1;
+}
+.gt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-workshop .hud-star.is-on,
+  .hud-workshop .score-bump,
+  .gt-gifts i.is-new,
+  .gt-gauge.is-wobbly {
+    animation: none;
+  }
+}
+
+/* ---------- Ergebnis (GeschenkturmResult): Dämmerung über der Werkstatt, Wal mit Geschenkturm ---------- */
+.gr {
+  background: linear-gradient(180deg, #f7eedf 0%, #f6f1e7 45%, var(--muted) 100%);
+}
+.gr-hero {
+  min-height: 320px;
+  color: #fff;
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 78% 85%,
+      rgba(255, 200, 120, 0.45),
+      rgba(255, 200, 120, 0) 70%
+    ),
+    linear-gradient(180deg, #1b2450 0%, #3b3f7a 45%, #a46a93 78%, #f4b98a 100%);
+}
+.gr-garland {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 0;
+  height: 26px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+      ellipse 60% 100% at 50% 0%,
+      transparent 62%,
+      rgba(43, 106, 62, 0.85) 64%,
+      transparent 69%
+    )
+    0 0 / 76px 26px repeat-x;
+}
+.gr-garland i {
+  position: absolute;
+  top: calc(10px + (var(--k) * 37) % 6 * 1px);
+  left: calc(var(--k) * 38px + 8px);
+  width: 8px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45%;
+  background: hsl(calc(var(--k) * 67deg) 85% 62%);
+  box-shadow: 0 0 9px 2px hsl(calc(var(--k) * 67deg) 95% 70% / 0.7);
+  animation: gr-twinkle 2.4s ease-in-out calc(var(--k) * -0.37s) infinite;
+}
+@keyframes gr-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.gr-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 20%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 30% 60%, #fff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 52% 32%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 68% 72%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 86% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 40% 88%, #fff 50%, transparent 52%);
+  background-size: 180px 180px;
+  animation: gr-snow 9s linear infinite;
+}
+@keyframes gr-snow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 30px 180px;
+  }
+}
+.gr-eyebrow {
+  background: rgba(255, 246, 227, 0.92);
+  color: #1d1d1b;
+  box-shadow: none;
+}
+.gr-mascot {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  width: 170px;
+  height: 250px;
+}
+.gr-tower {
+  position: absolute;
+  left: 32px;
+  bottom: 82px;
+  width: 120px;
+  height: 250px;
+  transform-origin: 50% 100%;
+  animation: gr-tower-in 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s both;
+}
+.gr-whale {
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 8px 10px rgba(20, 20, 60, 0.35));
+  animation: gr-whale-bob 3.2s ease-in-out 1s infinite;
+}
+.gr-mascot.is-party .gr-whale,
+.gr-mascot.is-party .gr-tower {
+  animation:
+    gr-whale-hop 1.1s ease-in-out 1.55s 3,
+    gr-whale-bob 3.2s ease-in-out 4.85s infinite;
+}
+@keyframes gr-tower-in {
+  0% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes gr-whale-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes gr-whale-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-14px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) scaleY(0.96);
+  }
+}
+.gr-fountain {
+  position: absolute;
+  right: 32px;
+  bottom: 74px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow:
+    0 -10px 0 2px #c8ebff,
+    -8px -22px 0 1px #c8ebff,
+    8px -24px 0 1px #c8ebff,
+    -14px -34px 0 0 #e4f5ff,
+    14px -36px 0 0 #e4f5ff,
+    0 -40px 0 1px #e4f5ff;
+  animation: gr-spout 1.1s ease-out 3 both;
+}
+@keyframes gr-spout {
+  0% {
+    transform: translateY(10px) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-16px) scale(1.15);
+    opacity: 0;
+  }
+}
+.gr-confetti {
+  position: absolute;
+  right: 86px;
+  top: 120px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.gr-confetti i {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  animation: gr-confetti 1.5s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+@keyframes gr-confetti {
+  0% {
+    transform: rotate(calc(var(--k) * 20deg - 170deg)) translateY(0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--k) * 20deg - 170deg)) translateY(calc(-60px - var(--k) % 4 * 14px))
+      rotate(400deg);
+    opacity: 0;
+  }
+}
+.gr-score-label {
+  color: #fff6e3;
+  opacity: 1;
+}
+.gr-score {
+  margin-top: 2px;
+  font-size: 84px;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow:
+    0 3px 0 rgba(20, 20, 60, 0.35),
+    0 0 26px rgba(255, 210, 140, 0.75);
+}
+.gr-best {
+  max-width: 200px;
+}
+.gr-best-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d1d1b;
+  background: rgba(255, 246, 227, 0.92);
+  box-shadow: inset 0 0 0 1.5px #f2c14e;
+}
+.gr-best-chip strong {
+  font-weight: 900;
+  color: #a8323e;
+}
+.gr-best-gap {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff6e3;
+}
+.gr-demo {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff6e3;
+}
+.gr-card {
+  margin-top: -30px;
+  box-shadow:
+    0 18px 40px -18px rgba(40, 30, 70, 0.45),
+    0 2px 6px rgba(40, 30, 70, 0.12);
+}
+.gr .vt-best {
+  border-left-color: #a8323e;
+}
+.gr .vt-best-label {
+  color: #a8323e;
+}
+.gr .vt-need {
+  background: #a8323e;
+}
+.gr .vt-need::after {
+  border-top-color: #a8323e;
+}
+.gr-redeem {
+  color: #4a3006;
+  background: linear-gradient(180deg, #ffe08a, #f2c14e);
+  box-shadow:
+    0 4px 0 #c9922a,
+    0 10px 18px -8px rgba(201, 146, 42, 0.8);
+}
+.gr-btn-primary {
+  color: #fff;
+  background: linear-gradient(180deg, #d43a4c, #a8323e);
+  box-shadow: 0 4px 0 #6e1d27;
+}
+.gr .tr-btn-primary:focus-visible,
+.gr .tr-btn-secondary:focus-visible,
+.gr .tr-redeem:focus-visible,
+.gr .tr-btn-ghost:focus-visible,
+.gr .tr-btn-dark:focus-visible,
+.gr .tr-shop-card:focus-visible,
+.gr .gr-guide:focus-visible {
+  outline-color: #a8323e;
+}
+.gr-guide {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 20px;
+  padding: 14px;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #1b2450, #3b3f7a);
+}
+.gr-guide b {
+  display: block;
+  font-size: 15px;
+}
+.gr-guide small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.gr-guide-cta {
+  margin-left: auto;
+  white-space: nowrap;
+  background: #f2c14e;
+  color: #3a2604;
+  font-weight: 900;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-garland i,
+  .gr-snow,
+  .gr-tower,
+  .gr-whale,
+  .gr-mascot.is-party .gr-whale,
+  .gr-mascot.is-party .gr-tower,
+  .gr-fountain,
+  .gr-confetti i {
+    animation: none;
+  }
+  .gr-confetti,
+  .gr-fountain {
+    display: none;
+  }
+}
