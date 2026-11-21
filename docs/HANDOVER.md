@@ -1,7 +1,11 @@
 # Client handover — Switcher Adventsgame 2026
 
 Status 21.11.2026. This page summarises the delivery; details are in the linked documents. Nothing here contains
-secret values. **Nothing is deployed publicly.**
+secret values.
+
+**Deployment state:** the temporary client-review preview <https://switcher-advent-preview.pratapadi2005.workers.dev/>
+is **live** (Cloudflare Workers, shared review password handed out separately, Shopify customer login integrated —
+[`deployment.md`](deployment.md)); **production is not deployed** (hosting route, domain and store: §8).
 
 Labels: **IMPLEMENTED** = in the code and tested · **PLANNED** = designed, not built · **PENDING CLIENT DECISION** =
 needs Switcher's answer.
@@ -19,6 +23,10 @@ needs Switcher's answer.
 - **Documentation**: login architecture with flow diagrams, database schema plan and leaderboard logic.
 - **Automated tests**: 45 test files, 690 tests (games, rules, storage, login, profile, account isolation,
   homepage, leaderboard).
+- **Cloudflare preview** (21.11.2026): the unchanged build on Cloudflare Workers behind a server-side password gate
+  (HttpOnly 12-hour gate cookie, strict rate limiting in a Durable Object, all pages, APIs and files protected, fail
+  closed). Deployment tooling is kept outside the repository (`_tools/cloudflare-deploy/`). Gate verification: unit
+  33/33, mutation 28/28, integration 53/53, Workers runtime 68/68, preflight passed, live checks passed.
 
 ## 2. How Shopify login works — IMPLEMENTED
 
@@ -37,6 +45,9 @@ Full detail and diagrams: [`shopify-auth.md`](shopify-auth.md).
   creation, welcome form, returning customer, second customer, switching back, Admin check, translated browser).
   Cases still to run against a real store (logout, session expiry, cancel, cookies, …) are listed in
   [`shopify-auth.md`](shopify-auth.md) §7 as OPEN.
+- On the Cloudflare preview the project owner confirmed on 21.11.2026 that Shopify customer login works. Callback:
+  `https://switcher-advent-preview.pratapadi2005.workers.dev/auth/callback`; post-logout redirect:
+  `https://switcher-advent-preview.pratapadi2005.workers.dev/start`.
 
 ## 3. Running the project locally
 
@@ -69,7 +80,9 @@ Names only (placeholders in [`.env.example`](../.env.example)). All are **server
 | `SESSION_MAX_AGE_SECONDS` | no | optional, default 7 days |
 
 Missing or placeholder values make the login show «nicht eingerichtet» and keep all games locked (fail closed).
-Shopify admin set-up steps: [`shopify-auth.md`](shopify-auth.md) §6.
+Shopify admin set-up steps: [`shopify-auth.md`](shopify-auth.md) §6. The Cloudflare preview additionally uses the
+Worker secrets `PREVIEW_PASSWORD` and `PREVIEW_GATE_SECRET` (password gate, preview only —
+[`deployment.md`](deployment.md) §3).
 
 ## 5. Database design — PLANNED, not connected
 
@@ -129,8 +142,8 @@ From the launch checklist ([`operations.md`](operations.md) §8):
 1. Hosting decided and code connected to the Lovable project; final domain; callback and logout URIs registered.
 2. Production Shopify store configured (Headless, confidential client, metafield definition with Customer Account
    API read + write).
-3. Secrets entered in Lovable Secrets; hosted-preview dress rehearsal (login, new + returning customer, logout,
-   protected games, sounds).
+3. Secrets entered in the production hosting (e.g. Lovable Secrets); dress rehearsal there (login, new + returning
+   customer, logout, protected games, sounds).
 4. Remaining real-store test cases run ([`shopify-auth.md`](shopify-auth.md) §7).
 5. Decisions of §8 applied (password screen, vouchers, privacy texts, database/leaderboard).
 6. Real-device check (iPhone + Android) of all four games; tests, type check and build green; frozen hashes OK;

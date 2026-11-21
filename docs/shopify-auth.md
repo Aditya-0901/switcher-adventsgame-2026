@@ -1,6 +1,6 @@
 # Shopify customer login — implementation notes
 
-Status 20.11.2026: **implemented, tested automatically against a mock Shopify server (§8) and partly tested by hand
+Status 21.11.2026: **implemented, tested automatically against a mock Shopify server (§8) and partly tested by hand
 against the real Shopify development store (§7a).** Passed against the development store: a new customer signs in
 through Shopify's hosted login and Shopify creates the customer account; the welcome form appears and saves the
 player profile; a returning customer is recognised without the form; a second new customer gets their own form and
@@ -10,6 +10,8 @@ cancelled or invalid login, cookie security, forwarding to the originally reques
 access denied, the 15-minute onboarding window and the protected game routes (§7). D1 (error screen with Chrome page
 translation) is fixed and passed the real-browser re-test with Chrome translation on 20.11.2026. The production store is not set up
 and has not been tested.
+
+The same code runs on the live Cloudflare client-review preview; status there: §7b.
 
 History: a first development-store test on 19.11.2026 found that a returning customer saw the welcome form again
 after logout (the profile lived only in the browser). The fix (profile in a Shopify customer metafield, §4c) is the
@@ -73,6 +75,7 @@ client JavaScript.
 | Local test mode | `VITE_LOCAL_GAME_BYPASS=true` simulates a login on the local dev server only | §4, `docs/operations.md` §1 |
 | Automated tests | mock Shopify authorization server and mock Customer Account API (real signed id_tokens, PKCE, metafields) | §8 |
 | Development store | real Shopify development store through a password-protected HTTPS tunnel | §7, §7a |
+| Cloudflare preview | same code on Cloudflare Workers behind the preview password gate (`docs/deployment.md`) | §7b |
 | Production store | set up by the client; short repeat test before launch | §6, §9 — PENDING CLIENT DECISION |
 
 ## 2. Login flow
@@ -223,10 +226,11 @@ uses the local `player` key.) Phase 0 ensures that on a **shared device** no cus
   are read. Sign-in, sign-out and account switches are always full page loads, so `storage.ts` starts with empty memory.
 - **Other tabs:** if another tab switches the account or logs out, open tabs reload and pass the guard again.
 
-## 4b. Temporary switch: Switcher password screen off (tunnel tests only)
+## 4b. Temporary switch: Switcher password screen off (password-protected test environments only)
 
-For a test behind a tunnel that is itself password-protected (ngrok Basic Auth), the prototype password screen
-(`src/components/PasswordGate.tsx`) can be switched off with the **server-side** variable
+Where the whole address is already password-protected — a tunnel with ngrok Basic Auth or the local password proxy,
+or the Cloudflare preview with its server-side password gate (`docs/deployment.md` §4) — the prototype password
+screen (`src/components/PasswordGate.tsx`) can be switched off with the **server-side** variable
 `TEMP_DEPLOY_DISABLE_PASSWORD_GATE`.
 
 - Only the exact value `true` switches it off; unset, empty, `false` or anything else → the screen is shown as before.
@@ -237,8 +241,7 @@ For a test behind a tunnel that is itself password-protected (ngrok Basic Auth),
   the variable is removed and the server restarted.
 - **Not affected:** Shopify login, OAuth checks, sessions, the `/spiel` and `/ergebnis` guards and the account isolation
   never read this variable (`src/test/password-gate-bypass.test.tsx` checks both modes).
-- Never set it in production or in Lovable Secrets; it is meant only for the temporary tunnel test, where ngrok Basic
-  Auth protects the whole address instead.
+- Never set it in production or in Lovable Secrets.
 
 ## 4c. Player profile in the Shopify customer account (19.11.2026)
 
@@ -286,7 +289,8 @@ Account API. Content:
 
 ## 5. Environment variables
 
-See `.env.example` (names and placeholders only). Production / hosted preview: **Lovable Secrets**. Never `VITE_*`.
+See `.env.example` (names and placeholders only). Production (Lovable hosting): **Lovable Secrets**. Cloudflare
+preview: Worker secrets (`docs/deployment.md` §3). Never `VITE_*`.
 
 | Variable | Meaning |
 |---|---|
@@ -296,7 +300,7 @@ See `.env.example` (names and placeholders only). Production / hosted preview: *
 | `APP_BASE_URL` | public HTTPS origin of the game, no path/slash; callback = `APP_BASE_URL/auth/callback` |
 | `SESSION_SECRET` | ≥ 32 random characters (`openssl rand -base64 48`); rotating it logs everyone out |
 | `SESSION_MAX_AGE_SECONDS` | optional, 300…2592000, default 604800 (7 days) |
-| `TEMP_DEPLOY_DISABLE_PASSWORD_GATE` | temporary, tunnel test only: `true` hides only the Switcher password screen (§4b); never in production |
+| `TEMP_DEPLOY_DISABLE_PASSWORD_GATE` | temporary, password-protected test environments only (tunnel, Cloudflare preview): `true` hides only the Switcher password screen (§4b); never in production |
 
 ## 6. Shopify configuration (manual, in the Shopify admin)
 
@@ -327,8 +331,15 @@ See `.env.example` (names and placeholders only). Production / hosted preview: *
    - The `custom` namespace can also be edited by staff in the admin (customer page → metafields). A value edited
      there must keep the JSON format of §4c; anything else counts as «no profile» and the customer fills in the
      welcome form once more (the new value then replaces the broken one).
-4. Copy **Client ID** and **Client secret** into Lovable Secrets (or the local shell, see §7) — never into the repo,
-   chat, screenshots or documents.
+4. Copy **Client ID** and **Client secret** into Lovable Secrets, the Worker secrets of the preview, or the local
+   shell (§7) — never into the repo, chat, screenshots or documents.
+
+**Values for the Cloudflare preview** (`APP_BASE_URL` = `https://switcher-advent-preview.pratapadi2005.workers.dev`):
+
+| Field | Value |
+|---|---|
+| Callback URI | `https://switcher-advent-preview.pratapadi2005.workers.dev/auth/callback` |
+| Logout URI (if offered) | `https://switcher-advent-preview.pratapadi2005.workers.dev/start` |
 
 ## 7. Development-store testing (partly done — status per case below)
 
@@ -337,8 +348,9 @@ Status values: **PASS** = carried out by hand against the real development store
 against Shopify. Automated mock tests (§8) never count as PASS here.
 
 Prerequisites: a Shopify development store with steps §6.1–6.4 done, and an **HTTPS URL for the callback** — Shopify
-does not accept `http://127.0.0.1`. Options (each needs explicit approval first): an HTTPS tunnel to the local dev
-server, or the Lovable hosted preview with the secrets set there.
+does not accept `http://127.0.0.1`. Options (each needs explicit approval first): the Cloudflare preview (deployed
+and live since 21.11.2026, `docs/deployment.md`), an HTTPS tunnel to the local dev server, or Lovable hosting with
+the secrets set there.
 
 Local run (values typed into the shell only, never saved in files):
 
@@ -405,6 +417,15 @@ local scores/vouchers separation between customers (I1), profile access denied (
 window (P6). The error screen observed after the second save (D1) is fixed and passed the real-browser re-test
 (#10, #11).
 
+### 7b. Cloudflare preview, 21.11.2026
+
+Environment: Cloudflare Worker `switcher-advent-preview` (clean build of commit `bea87b8`), Worker secrets with the
+store configuration entered by the owner, callback registered as in §6. **Confirmed by the project owner:** the
+preview opens, the preview password works, and Shopify customer login works. No individual case of the table in §7
+was recorded in detail for this run, so the statuses there are unchanged; the remaining OPEN cases can now be run on
+the preview instead of a tunnel. Automated live checks of the password gate:
+`_verification/cloudflare-password-gate-2026-11-21/REPORT.md` (project folder).
+
 ## 8. Automated tests (mock Shopify, no real store)
 
 - `src/test/auth-core.test.ts`, `auth-flow.test.ts`, `game-access.test.tsx` (mock authorization server that signs
@@ -454,7 +475,8 @@ tunnel test approval. Still needed:
   `custom.switcher_advent_profile` (§6, §6.3a) — or gives staff access to do it.
 - Answer: new customer accounts vs legacy customer accounts on the Switcher production store.
 - Final game domain (for `APP_BASE_URL`, callback and logout URIs).
-- Approval for the hosted-preview dress rehearsal (Lovable Secrets).
+- Approval for the dress rehearsal on the production hosting (e.g. Lovable Secrets). The Cloudflare preview is a
+  temporary review environment, not production.
 - Decision whether the newsletter checkbox should become a real Shopify email-marketing consent (§4c).
 
 ## 10. Known limitations
@@ -477,8 +499,8 @@ tunnel test approval. Still needed:
   `SESSION_SECRET`, which logs everyone out). Deleting a customer in Shopify does not end an existing game session.
 - Starting login in two tabs at once: only the most recent attempt completes (the other shows «ungültig»).
 - `/ergebnis/*` now requires sign-in like the games; `/ergebnis` alone or an unknown game redirects to `/start`.
-- That Lovable Secrets reach the Worker as `process.env` must be confirmed on the hosted preview.
-- **Tested only on a local dev server via tunnel:** the 20.11.2026 development-store run did not use the hosted
-  (Lovable / Cloudflare Worker) environment or the production store.
+- **Tested environments:** local dev server via tunnel (20.11.2026, §7a) and the Cloudflare preview (21.11.2026,
+  §7b; there the Worker secrets reach the app as `process.env`). Not tested: Lovable hosting (including whether
+  Lovable Secrets reach the Worker) and the production store.
 - The start page's «Gesamtrangliste» (redesigned 20.11.2026) shows no data until a leaderboard database exists — no
   sample or invented rankings.
