@@ -17,10 +17,11 @@ Players sign in with their Switcher (Shopify) customer account, play, collect po
 
 </div>
 
-> **Status 20.11.2026** — all four games are accepted by the client and frozen. Shopify login is implemented and
+> **Status 21.11.2026** — all four games are accepted by the client and frozen. Shopify login is implemented and
 > tested against a real development store. There is **no game database**: scores and vouchers live in the player's
 > browser. Production hosting, the production Shopify store, the database and the live leaderboard are
-> **PENDING CLIENT DECISION** ([status](#project-status)).
+> **PENDING CLIENT DECISION** ([status](#project-status)). Nothing is deployed publicly.
+> Client handover summary: [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
 ## Contents
 
@@ -326,6 +327,7 @@ node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
 
 | Document | Content |
 |---|---|
+| [`docs/HANDOVER.md`](docs/HANDOVER.md) | Client handover: what was built, how to run it, what the client still decides or provides |
 | [`docs/shopify-auth.md`](docs/shopify-auth.md) | Login architecture, flow diagram, security, Shopify configuration, real-store test status |
 | [`docs/homepage.md`](docs/homepage.md) | Homepage `/start`: states, components, dialog, design and accessibility rules |
 | [`docs/operations.md`](docs/operations.md) | Commands, environment variables, secrets, rollback, tunnel tests, launch checklist |

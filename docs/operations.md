@@ -1,6 +1,6 @@
 # Operations — development, secrets, testing, hosting and launch
 
-Status 20.11.2026. Everything marked **PENDING CLIENT DECISION** has not been decided yet; do not treat it as set.
+Status 21.11.2026. Everything marked **PENDING CLIENT DECISION** has not been decided yet; do not treat it as set.
 Never write secret values into this repository, documents, chat or screenshots.
 
 ## 1. Local development and tests
@@ -69,9 +69,10 @@ If a required value is missing or still a placeholder, login shows «nicht einge
 ## 4. Hosting and deployment — PENDING CLIENT DECISION
 
 - The project is a Lovable project (TanStack Start; production target per Lovable: Cloudflare Worker).
-- **The local project folder is not a git repository.** Nothing reaches Lovable or production from it today.
-  How the code is transferred (e.g. pushing to the GitHub repository connected to Lovable, per `AGENTS.md`: never
-  force-push or rewrite published history) — **PENDING CLIENT DECISION**.
+- **Source code:** since 20.11.2026 the project is in the **private** GitHub repository
+  `Aditya-0901/switcher-adventsgame-2026` (branch `main`). Nothing is deployed from it. Whether and how this repository
+  is connected to the Lovable project (per `AGENTS.md`: never force-push or rewrite published history once
+  connected) — **PENDING CLIENT DECISION**.
 - Final domain (needed for `APP_BASE_URL`, Shopify callback and logout URLs) — **PENDING CLIENT DECISION**.
 - Production Shopify store setup (customer accounts version, Headless storefront, confidential client, metafield
   definition `custom.switcher_advent_profile` with Customer Account API read + write, permissions) —
@@ -104,8 +105,9 @@ Used on 19./20.11.2026 (local dev server port 5201 + ngrok).
    shell (§2), `APP_BASE_URL=https://<tunnel host>` and, if needed, `TEMP_DEPLOY_DISABLE_PASSWORD_GATE=true`.
    Vite rejects unknown host names (403) unless the tunnel host is allowed via
    `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<tunnel host>`.
-2. Start the tunnel **with password protection** (ngrok with a traffic-policy file that enforces Basic Auth). Check:
-   a request without credentials must get `401`.
+2. Start the tunnel **with password protection** (ngrok with a traffic-policy file that enforces Basic Auth, or —
+   since 21.11.2026 — a local server-side password proxy in front of the dev server, kept outside this repository).
+   Check: a request without the password must never reach the game.
 3. Register `https://<tunnel host>/auth/callback` as callback URI in the Headless Customer Account API settings. A free
    tunnel address changes on restart → register again and update `APP_BASE_URL`.
 4. Run the cases in `docs/shopify-auth.md` §7; record results there and in the checklist docs.

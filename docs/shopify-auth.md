@@ -414,6 +414,13 @@ window (P6). The error screen observed after the second save (D1) is fixed and p
 - Real dev server with dummy config (store `*.invalid`, throwaway secret): server 307 redirects for all four games,
   login error path, session cookie accepted and invisible to page JavaScript, all four games load with a session,
   logout clears the cookie, games locked again. Report: `_verification/shopify-auth-2026-11-17/`.
+- **Production build, 21.11.2026** (the built Cloudflare Worker handler `.output/server/index.mjs`, called in-process
+  with real HTTP requests; no network, fake configuration with an unreachable `*.invalid` store): 50/50 checks —
+  all four `/spiel/…` and `/ergebnis/…` redirect to `/start` without a session (with and without configuration),
+  forged session cookie rejected, `/auth/callback` without parameters / without OAuth cookie → «invalid», cancel →
+  «cancelled» and both one-shot cookies cleared, logout and profile cross-origin → 403, GET → 405, no foreign
+  `returnTo`, no sample leaderboard players or secret names in the page. This is automated evidence only; the
+  real-store cases in §7 (X1, G1, C1, O1, …) stay **OPEN** until run against Shopify.
 - Phase 0 (`account-isolation.test.ts` with the real `storage.ts` functions; `account-routes.test.tsx` with the real
   `/spiel`, `/ergebnis` and `/start` route code): customer A signs in / logs out; customer B on the same device sees
   none of A's profile, scores or vouchers, not even during the first render of the page below the layout; a

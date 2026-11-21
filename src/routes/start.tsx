@@ -16,7 +16,8 @@ import { saveProfile } from "@/lib/auth/profile-client";
 import { DEFAULT_RETURN_TO, safeReturnTo } from "@/lib/auth/return-to";
 import { loadPage, replacePage } from "@/lib/browser-nav";
 import { HOME_GAMES, homeGame } from "@/lib/home/games-content";
-import { NO_LEADERBOARD } from "@/lib/leaderboard";
+import { NO_LEADERBOARD, type LeaderboardState } from "@/lib/leaderboard";
+import { leaderboardPreview } from "@/lib/leaderboard-preview";
 import { currentGame, getGame, SHOP_URL, totalRankPoints, type GameSlug } from "@/game/games";
 import {
   getBests,
@@ -107,6 +108,9 @@ function StartPage() {
   const [dialogSlug, setDialogSlug] = useState<GameSlug | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const dialogTrigger = useRef<HTMLElement | null>(null); // Fokus kehrt nach dem Schliessen hierhin zurück
+  // nur Entwicklung, lokal, mit ?rangliste=vorschau: Design-Vorschau mit Beispieldaten (sonst immer null)
+  const [lbPreview, setLbPreview] = useState<LeaderboardState | null>(null);
+  useEffect(() => setLbPreview(leaderboardPreview()), []);
   const [query, setQuery] = useState<{ notice: string | null; returnTo: string }>({
     notice: null,
     returnTo: "/start",
@@ -411,7 +415,8 @@ function StartPage() {
 
               <div className="mt-12 grid gap-5 sm:mt-16 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                 <Leaderboard
-                  state={NO_LEADERBOARD}
+                  state={lbPreview ?? NO_LEADERBOARD}
+                  preview={lbPreview !== null}
                   myPoints={
                     showHub ? totalRankPoints(bests as Partial<Record<GameSlug, number>>) : null
                   }
